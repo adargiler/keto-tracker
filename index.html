@@ -342,6 +342,13 @@ var FOODS={
   mustard:{label:'חרדל (כף)',k:10,p:0.6},
   sintabone:{label:'סינטה על העצם מיושנת (דריי אייג׳)',g:500,kg:2.55,pg:0.16,note:'משקל נא עם העצם'},
   asadobites:{label:'חטיפי אסאדו',g:300,kg:2.7,pg:0.1,note:'משקל נא עם העצם'},
+  /* Butcher's shawarma, raw and seasoned, fried at home. Estimates per 100 g raw (with the added fat):
+     veal 230 kcal / 18 g protein, lamb 280 / 16.5, turkey thigh 180 / 19; mixes are half and half. */
+  shawveal:{label:'שווארמה עגל',g:300,kg:2.3,pg:0.18,note:'משקל נא'},
+  shawlamb:{label:'שווארמה כבש',g:300,kg:2.8,pg:0.165,note:'משקל נא'},
+  shawveallamb:{label:'שווארמה מיקס עגל כבש',g:300,kg:2.55,pg:0.17,note:'משקל נא'},
+  shawturkeyveal:{label:'שווארמה מיקס הודו עגל',g:300,kg:2.05,pg:0.185,note:'משקל נא'},
+  shawturkeylamb:{label:'שווארמה מיקס הודו כבש',g:300,kg:2.3,pg:0.18,note:'משקל נא'},
   proteinicecream:{label:'גלידת חלבון קיטוגנית (Less & More Pro) – כפות',g:15,kg:2.1,pg:0.103,note:'הכמות = מספר הכפות · קופסה שלמה = 350 גרם'},
   /* Keto Chef brownie mix baked with 100 g butter and 4 eggs; per 100 g baked: 400 kcal, 11 g protein (bag label). */
   brownie:{label:'בראוניז קיטו (Keto Chef) – ריבועים',g:35,kg:4.0,pg:0.11,note:'הכמות = מספר הריבועים · ריבוע 5×5 ס״מ ≈ 35 גרם אפוי · יש בו אריתריטול'},
@@ -389,10 +396,12 @@ var LUNCH_GROUPS=[
 ];
 var DINNER_GROUPS=[
   {label:'נתחים על הגריל והמבורגרים',ids:['entrecote','sinta','sintabone','burger','lambchop','asado','asadobites']},
+  {label:'שווארמה מהקצב – 300 גרם, משקל נא',ids:['shawveal','shawlamb','shawveallamb','shawturkeyveal','shawturkeylamb']},
   {label:'קצוץ ומוקפצים – בוחרים בסיס ומוסיפים תוספות',ids:['groundbeef','pargitoil','seafoodbutter']},
   {label:'שניצל קטו – עוף, ציפוי, ושומן בקר (כמה כפות נספגו, לא כמה נשאר במחבת)',ids:['schnitzpargit','schnitzbreast','schnitzfillet','porkrinds','coategg','mustard','tallow']},
   {label:'ירקות בתנור ובמנגל – את שמן הזית מוסיפים בכפות',ids:['cauliroast','eggplantroast','eggplantgrill','oliveoil']},
-  {label:'תוספות – פטריות, גבינות, רטבים ושומן',ids:['mushrooms','parmesan','cheddar','buche','hardcheese','kapaosauce','friedegg','garlic','onion','jalapeno','tallow','oliveoil','butter20','bacon','avocado','salad']}
+  {label:'גבינות – לפי פרוסות',ids:['goatgouda','manchego','agedcheddar','cheddar','buche','hardcheese','parmesan']},
+  {label:'תוספות – פטריות, רטבים ושומן',ids:['mushrooms','kapaosauce','friedegg','garlic','onion','jalapeno','tallow','oliveoil','butter20','bacon','avocado','salad']}
 ];
 /* Entries saved before items had quantities. */
 var OLD_ADDON={bacon:{id:'bacon',q:3},asado:{id:'pulledasado',q:1},cheese:{id:'hardcheese',q:2},tuna:{id:'tuna',q:1}};
