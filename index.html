@@ -316,8 +316,8 @@ var N={
     {id:'mushrooms',label:'פטריות צרובות בצד',k:80,p:3,c:3}
   ]
 };
-/* Daily net-carb limit for staying in ketosis: up to 20 g is strict keto, 20–25 g is close to the edge, over 25 g is out. */
-var CARB={limit:25,strict:20};
+/* Daily net-carb limit: 20 g (his choice, 2026-11-29, same as her app). Up to 5 g over shows as a warning, more than that as over. */
+var CARB={limit:20,edge:25};
 /* Food items logged by quantity.
    Weighed items: g = default grams per unit (raw weight), kg / pg / cg = kcal, protein and net carbs per gram.
    Counted items: k / p / c per unit. */
@@ -580,8 +580,8 @@ function totals(d){
 }
 /* Net carbs: one decimal under 10 g, whole grams above. */
 function cnum(c){ c=Math.max(0,c); return c<10?String(Math.round(c*10)/10):String(Math.round(c)); }
-function carbLv(c){ return c>CARB.limit?'bad':c>CARB.strict?'near':'ok'; }
-var CARB_LABEL={ok:'בקיטו',near:'קרוב לגבול',bad:'מעל הגבול'};
+function carbLv(c){ return c>CARB.edge?'bad':c>CARB.limit?'near':'ok'; }
+var CARB_LABEL={ok:'בקיטו',near:'קצת מעל',bad:'מעל הגבול'};
 function hm2min(t){ if(!/^\d{1,2}:\d{2}$/.test(t||'')) return null; var a=t.split(':'); return (+a[0])*60+(+a[1]); }
 function eatWindow(d){
   var ts=[];
@@ -1209,7 +1209,7 @@ function weekHtml(){
     +'<tfoot><tr><td>ממוצע</td><td><bdi dir="ltr">'+a.work+'/5</bdi><small>אימונים</small></td>'
     +'<td dir="ltr">'+(a.n?num(a.k/a.n):'—')+'</td><td dir="ltr">'+(a.n?num(a.p/a.n):'—')+'</td><td dir="ltr">'+(a.n?cnum(a.c/a.n):'—')+'</td>'
     +'<td>'+(a.wn?durShort(a.win/a.wn):'—')+'</td><td></td></tr></tfoot></table></div>';
-  h+='<p class="hint">הממוצעים מחושבים לפי ימים שנרשמו בהם ארוחות (<bdi dir="ltr">'+a.n+'</bdi>). פחמימות נטו: ירוק עד <bdi dir="ltr">'+CARB.strict+'</bdi> ג׳, צהוב עד <bdi dir="ltr">'+CARB.limit+'</bdi>, אדום מעל. הרגלים: מ – מי מלח <bdi dir="ltr">'+a.salt+'/7</bdi> · ג – מגנזיום <bdi dir="ltr">'+a.mag+'/7</bdi> · ק – קריאטין <bdi dir="ltr">'+a.creatine+'/7</bdi></p>';
+  h+='<p class="hint">הממוצעים מחושבים לפי ימים שנרשמו בהם ארוחות (<bdi dir="ltr">'+a.n+'</bdi>). פחמימות נטו: ירוק עד <bdi dir="ltr">'+CARB.limit+'</bdi> ג׳, צהוב עד <bdi dir="ltr">'+CARB.edge+'</bdi>, אדום מעל. הרגלים: מ – מי מלח <bdi dir="ltr">'+a.salt+'/7</bdi> · ג – מגנזיום <bdi dir="ltr">'+a.mag+'/7</bdi> · ק – קריאטין <bdi dir="ltr">'+a.creatine+'/7</bdi></p>';
   h+=insightsHtml(ws);
   h+='<section class="card"><header class="card-h"><h3>גיבוי</h3></header>'
     +'<p class="hint" id="sync-note">'+syncNote()+'</p>'
