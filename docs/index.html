@@ -388,8 +388,15 @@ var FOODS={
   tuna:{label:'פחית טונה קטנה בשמן זית',k:180,p:19},
   avocado:{label:'חצי אבוקדו',k:160,p:2},
   salad:{label:'סלט מלפפון-עגבנייה בשמן זית',k:110,p:1},
-  /* About 2 cups of lettuce and 2 cucumbers, salt, 1 tablespoon of olive oil (120 kcal of the 160). */
+  /* Bundled bowl (2 cups lettuce, 2 cucumbers, 1 tbsp olive oil) from 2026-11-29, replaced the same day by the parts below.
+     Kept so a day logged with it still adds up. */
   lettucesalad:{label:'סלט חסה ומלפפונים, מלח ושמן זית (קערה, כולל כף שמן)',k:160,p:2},
+  /* Salad parts, built each time; the oil and salt come from the add-ons. */
+  lettuce:{label:'חסה (כוס קצוצה)',k:8,p:0.6},
+  cucumber:{label:'מלפפון',k:15,p:0.7},
+  tomatohalf:{label:'חצי עגבנייה',k:11,p:0.5},
+  oliveoiltsp:{label:'שמן זית (כפית)',k:40,p:0},
+  saltpinch:{label:'מלח',k:0,p:0},
   /* Tahini by the tablespoon. Israeli raw tahini ≈ 640 kcal / 23 g protein per 100 g (15 g a spoon);
      prepared tahini (raw thinned about 1:1 with water and lemon, as at a shawarma stand) ≈ 20 g a spoon. */
   tahiniready:{label:'טחינה מוכנה (כף)',k:60,p:2},
@@ -425,8 +432,8 @@ var DINNER_GROUPS=[
   {label:'שניצל קטו – עוף, ציפוי, ושומן בקר (כמה כפות נספגו, לא כמה נשאר במחבת)',ids:['schnitzpargit','schnitzbreast','schnitzfillet','porkrinds','coategg','mustard','tallow']},
   {label:'ירקות בתנור ובמנגל – את שמן הזית מוסיפים בכפות',ids:['cauliroast','eggplantroast','eggplantgrill','oliveoil']},
   {label:'גבינות – לפי פרוסות',ids:['goatgouda','manchego','agedcheddar','cheddar','buche','hardcheese','parmesan']},
-  {label:'סלטים וטחינה',ids:['lettucesalad','salad','tahiniready','tahiniraw']},
-  {label:'תוספות – פטריות, רטבים ושומן',ids:['mushrooms','kapaosauce','friedegg','garlic','onion','jalapeno','tallow','oliveoil','butter20','bacon','avocado']}
+  {label:'סלט – בונים מהחלקים, שמן ומלח בתוספות',ids:['lettuce','cucumber','tomatohalf']},
+  {label:'תוספות – שמן, מלח, טחינה, פטריות ורטבים',ids:['oliveoil','oliveoiltsp','saltpinch','tahiniready','tahiniraw','avocado','mushrooms','kapaosauce','friedegg','garlic','onion','jalapeno','tallow','butter20','bacon']}
 ];
 /* Entries saved before items had quantities. */
 var OLD_ADDON={bacon:{id:'bacon',q:3},asado:{id:'pulledasado',q:1},cheese:{id:'hardcheese',q:2},tuna:{id:'tuna',q:1}};
@@ -1017,7 +1024,7 @@ function weighHtml(){
 
 /* ---------- weekly insights ---------- */
 var PLAN_WEEK={A:2,B:2,F:1};
-var VEG=['avocado','salad','lettucesalad','mushrooms','cauliroast','eggplantroast','eggplantgrill'];
+var VEG=['avocado','salad','lettucesalad','lettuce','cucumber','tomatohalf','mushrooms','cauliroast','eggplantroast','eggplantgrill'];
 var HABIT_SHORT={salt:'מי מלח',mag:'מגנזיום',creatine:'קריאטין'};
 function L(s){ return '<bdi dir="ltr">'+s+'</bdi>'; }
 function signed(x,dec){ var r=Number(Math.abs(x).toFixed(dec||0)); return (x>0&&r?'+':x<0&&r?'−':'')+(dec?r.toFixed(dec):num(r)); }

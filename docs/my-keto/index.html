@@ -377,8 +377,9 @@ var FOODS={
   zucchini:{label:'קישוא',sub:'מנה (כ־150 גרם)',k:26,p:1.8,c:3.2,grp:'veg',step:0.5},
   mushrooms:{label:'פטריות מוקפצות',sub:'מנה (כ־150 גרם), עם מעט שמן',k:80,p:3,c:3,grp:'veg',step:0.5},
   salad:{label:'סלט ירקות',sub:'מלפפון, עגבנייה וחסה – קערה קטנה',k:25,p:1,c:4,grp:'veg',step:0.5},
-  /* about 2 cups of lettuce and 2 cucumbers, salt, 1 tablespoon of olive oil (120 kcal of the 160) */
-  lettucesalad:{label:'סלט חסה ומלפפונים',sub:'קערה – כ־2 כוסות חסה ו־2 מלפפונים, מלח וכף שמן זית (השמן כבר בפנים)',k:160,p:2,c:6.5,grp:'veg',step:0.5},
+  /* Bundled bowl from 2026-11-29, replaced the same day by its parts (lettuce, cucumber, oil, salt); kept so a logged day adds up. */
+  lettucesalad:{label:'סלט חסה ומלפפונים',sub:'קערה – כ־2 כוסות חסה ו־2 מלפפונים, מלח וכף שמן זית (השמן כבר בפנים)',k:160,p:2,c:6.5,grp:'veg',step:0.5,hide:true},
+  lettuce:{label:'חסה',sub:'כוס קצוצה (כ־50 גרם)',k:8,p:0.6,c:0.6,grp:'veg',step:0.5},
   cucumber:{label:'מלפפון',sub:'יחידה (כ־100 גרם)',k:15,p:0.7,c:3,grp:'veg',step:0.5},
   tomato:{label:'עגבנייה',sub:'בינונית (כ־120 גרם)',k:22,p:1.1,c:3.3,grp:'veg',step:0.5},
   avocado:{label:'אבוקדו',sub:'חצי אבוקדו',k:160,p:2,c:1.8,grp:'veg',step:0.5},
@@ -394,6 +395,7 @@ var FOODS={
   macadamia:{label:'מקדמיה',sub:'אגוז אחד',k:19,p:0.2,c:0.14,grp:'nut'},
   /* fats and sauces */
   oil:{label:'שמן זית',sub:'כף',k:120,p:0,c:0,grp:'fat',step:0.5},
+  oiltsp:{label:'שמן זית',sub:'כפית (5 מ״ל) – למשל לסלט',k:40,p:0,c:0,grp:'fat',step:0.5},
   butter:{label:'חמאה',sub:'כף (14 גרם)',k:100,p:0.1,c:0,grp:'fat',step:0.5},
   tallow:{label:'שומן בקר',sub:'כף',k:115,p:0,c:0,grp:'fat',step:0.5},
   mayo:{label:'מיונז',sub:'כף',k:95,p:0.1,c:0.1,grp:'fat',step:0.5},
@@ -401,6 +403,7 @@ var FOODS={
   /* raw tahini thinned about 1:1 with water and lemon, as at a shawarma stand; a spoon ≈ 20 g */
   tahiniready:{label:'טחינה מוכנה',sub:'כף (כ־20 גרם) – כמו בדוכן השווארמה',k:60,p:2,c:0.6,grp:'fat',step:0.5},
   mustard:{label:'חרדל',sub:'כף',k:10,p:0.6,c:0.5,grp:'fat',step:0.5},
+  salt:{label:'מלח',sub:'קורט – בלי קלוריות',k:0,p:0,c:0,grp:'fat'},
   /* desserts */
   brownie:{label:'בראוניז קיטו (Keto Chef)',sub:'ריבוע 5×5 ס״מ (כ־35 גרם), מהתערובת עם חמאה וביצים',k:140,p:3.9,c:1.1,grp:'sweet',step:0.5,max:3,maxNote:'יש בו אריתריטול – כמות גדולה עלולה לגרום לאי־נוחות בבטן'},
   icecream:{label:'גלידת חלבון קיטו (Less & More Pro)',sub:'כף (כ־15 גרם) · קופסה שלמה = 350 גרם',k:31.5,p:1.55,c:0.6,grp:'sweet'},
