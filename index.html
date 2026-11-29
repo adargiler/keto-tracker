@@ -352,6 +352,8 @@ var FOODS={
   proteinicecream:{label:'גלידת חלבון קיטוגנית (Less & More Pro) – כפות',g:15,kg:2.1,pg:0.103,note:'הכמות = מספר הכפות · קופסה שלמה = 350 גרם'},
   /* Keto Chef brownie mix baked with 100 g butter and 4 eggs; per 100 g baked: 400 kcal, 11 g protein (bag label). */
   brownie:{label:'בראוניז קיטו (Keto Chef) – ריבועים',g:35,kg:4.0,pg:0.11,note:'הכמות = מספר הריבועים · ריבוע 5×5 ס״מ ≈ 35 גרם אפוי · יש בו אריתריטול'},
+  /* Sweetango cocoa-hazelnut spread, sweetened with erythritol and stevia; per 100 g: 371 kcal, 3.7 g protein (jar label). */
+  sweetango:{label:'ממרח שוקולד קטו (Sweetango) – כפיות',g:10,kg:3.71,pg:0.037,cnt:true,note:'הכמות = מספר הכפיות · כפית ≈ 10 גרם · יש בו אריתריטול'},
   cauliroast:{label:'פרחי כרובית בתנור',g:200,kg:0.25,pg:0.019,note:'משקל נא'},
   eggplantroast:{label:'חציל בתנור',g:250,kg:0.25,pg:0.01,note:'משקל נא'},
   eggplantgrill:{label:'חציל במנגל',g:250,kg:0.25,pg:0.01,note:'משקל נא'},
@@ -370,6 +372,12 @@ var FOODS={
   tuna:{label:'פחית טונה קטנה בשמן זית',k:180,p:19},
   avocado:{label:'חצי אבוקדו',k:160,p:2},
   salad:{label:'סלט מלפפון-עגבנייה בשמן זית',k:110,p:1},
+  /* About 2 cups of lettuce and 2 cucumbers, salt, 1 tablespoon of olive oil (120 kcal of the 160). */
+  lettucesalad:{label:'סלט חסה ומלפפונים, מלח ושמן זית (קערה, כולל כף שמן)',k:160,p:2},
+  /* Tahini by the tablespoon. Israeli raw tahini ≈ 640 kcal / 23 g protein per 100 g (15 g a spoon);
+     prepared tahini (raw thinned about 1:1 with water and lemon, as at a shawarma stand) ≈ 20 g a spoon. */
+  tahiniready:{label:'טחינה מוכנה (כף)',k:60,p:2},
+  tahiniraw:{label:'טחינה גולמית (כף)',k:97,p:3.4},
   mushrooms:{label:'פטריות צרובות',k:80,p:3},
   kapaosauce:{label:'רוטב פאד קפאו (דגים / סויה, שום, צ׳ילי, בזיליקום)',k:30,p:2},
   garlic:{label:'שום (שן)',k:5,p:0.2},
@@ -384,7 +392,7 @@ var FOODS={
   macadamia:{label:'מקדמיה',k:19,p:0.2,cnt:true},
   brazil:{label:'אגוז ברזיל',k:33,p:0.7,cnt:true}
 };
-var SNACK_GROUPS=[{label:'אגוזים – לפי מספר',ids:['pecan','macadamia','brazil']},{label:'קינוח – גלידה לפי כפות, בראוניז לפי ריבועים',ids:['proteinicecream','brownie']}];
+var SNACK_GROUPS=[{label:'אגוזים – לפי מספר',ids:['pecan','macadamia','brazil']},{label:'קינוח – גלידה בכפות, בראוניז בריבועים, ממרח בכפיות',ids:['proteinicecream','brownie','sweetango']}];
 var MEALS_ITEMS={lunch:1,dinner:1,snack:1};
 var FATS=['tallow','oliveoil','butter20'];
 /* Any of these in a meal counts as a frying fat already logged (butter / eggbutter are older entries). */
@@ -396,12 +404,13 @@ var LUNCH_GROUPS=[
 ];
 var DINNER_GROUPS=[
   {label:'נתחים על הגריל והמבורגרים',ids:['entrecote','sinta','sintabone','burger','lambchop','asado','asadobites']},
-  {label:'שווארמה מהדוכן – 300 גרם מוכן',ids:['shawveal','shawlamb','shawveallamb','shawturkeyveal','shawturkeylamb']},
+  {label:'שווארמה מהדוכן – 300 גרם מוכן, וטחינה בכפות',ids:['shawveal','shawlamb','shawveallamb','shawturkeyveal','shawturkeylamb','tahiniready']},
   {label:'קצוץ ומוקפצים – בוחרים בסיס ומוסיפים תוספות',ids:['groundbeef','pargitoil','seafoodbutter']},
   {label:'שניצל קטו – עוף, ציפוי, ושומן בקר (כמה כפות נספגו, לא כמה נשאר במחבת)',ids:['schnitzpargit','schnitzbreast','schnitzfillet','porkrinds','coategg','mustard','tallow']},
   {label:'ירקות בתנור ובמנגל – את שמן הזית מוסיפים בכפות',ids:['cauliroast','eggplantroast','eggplantgrill','oliveoil']},
   {label:'גבינות – לפי פרוסות',ids:['goatgouda','manchego','agedcheddar','cheddar','buche','hardcheese','parmesan']},
-  {label:'תוספות – פטריות, רטבים ושומן',ids:['mushrooms','kapaosauce','friedegg','garlic','onion','jalapeno','tallow','oliveoil','butter20','bacon','avocado','salad']}
+  {label:'סלטים וטחינה',ids:['lettucesalad','salad','tahiniready','tahiniraw']},
+  {label:'תוספות – פטריות, רטבים ושומן',ids:['mushrooms','kapaosauce','friedegg','garlic','onion','jalapeno','tallow','oliveoil','butter20','bacon','avocado']}
 ];
 /* Entries saved before items had quantities. */
 var OLD_ADDON={bacon:{id:'bacon',q:3},asado:{id:'pulledasado',q:1},cheese:{id:'hardcheese',q:2},tuna:{id:'tuna',q:1}};
@@ -992,7 +1001,7 @@ function weighHtml(){
 
 /* ---------- weekly insights ---------- */
 var PLAN_WEEK={A:2,B:2,F:1};
-var VEG=['avocado','salad','mushrooms','cauliroast','eggplantroast','eggplantgrill'];
+var VEG=['avocado','salad','lettucesalad','mushrooms','cauliroast','eggplantroast','eggplantgrill'];
 var HABIT_SHORT={salt:'מי מלח',mag:'מגנזיום',creatine:'קריאטין'};
 function L(s){ return '<bdi dir="ltr">'+s+'</bdi>'; }
 function signed(x,dec){ var r=Number(Math.abs(x).toFixed(dec||0)); return (x>0&&r?'+':x<0&&r?'−':'')+(dec?r.toFixed(dec):num(r)); }
