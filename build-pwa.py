@@ -69,7 +69,18 @@ page = '''<!doctype html>
 <body>
 ''' + body_part + '''
 <script>
-if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+/* Updates: check for a new version whenever the app comes back to the screen (iPhone resumes home-screen apps
+   without reloading them); when a new version takes over, reload once. The pagehide handler saves pending edits. */
+if('serviceWorker' in navigator){ window.addEventListener('load',function(){
+  var had=!!navigator.serviceWorker.controller, reloading=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!had){ had=true; return; }
+    if(reloading) return; reloading=true; location.reload();
+  });
+  navigator.serviceWorker.register('sw.js').then(function(reg){
+    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') reg.update().catch(function(){}); });
+  }).catch(function(){});
+}); }
 </script>
 </body>
 </html>
@@ -98,7 +109,8 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin) {
     e.respondWith((async () => {
       const cached = await caches.match(req, { ignoreSearch: true });
-      const net = fetch(req).then(res => store(req, res));
+      /* no-cache: always ask the server (a cheap 304 when nothing changed), never the browser's 10-minute copy. */
+      const net = fetch(req, { cache: 'no-cache' }).then(res => store(req, res));
       if (!cached) return net.catch(() => req.mode === 'navigate' ? caches.match('./') : Response.error());
       const timeout = new Promise(r => setTimeout(() => r(null), 3000));
       return (await Promise.race([net.catch(() => null), timeout])) || cached;

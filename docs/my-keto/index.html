@@ -1321,7 +1321,18 @@ render();
 })();
 </script>
 <script>
-if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+/* Updates: check for a new version whenever the app comes back to the screen (iPhone resumes home-screen apps
+   without reloading them); when a new version takes over, reload once. The pagehide handler saves pending edits. */
+if('serviceWorker' in navigator){ window.addEventListener('load',function(){
+  var had=!!navigator.serviceWorker.controller, reloading=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!had){ had=true; return; }
+    if(reloading) return; reloading=true; location.reload();
+  });
+  navigator.serviceWorker.register('sw.js').then(function(reg){
+    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') reg.update().catch(function(){}); });
+  }).catch(function(){});
+}); }
 </script>
 </body>
 </html>
