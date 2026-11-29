@@ -77,7 +77,7 @@ h1,h2,h3,h4,p{margin:0}
 .card-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .card-h h3{font-size:16px;font-weight:700}
 .hint{font-size:12px;color:var(--muted)}
-.mt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:end;line-height:1.4}
 .lbl{font-size:12px;color:var(--muted);letter-spacing:.02em}
 .lbl .todo{color:var(--yolk)}
 .grp{display:flex;flex-direction:column;gap:6px}
@@ -96,6 +96,11 @@ h1,h2,h3,h4,p{margin:0}
 .fill{height:100%;width:0;border-radius:999px;transition:width .3s ease}
 .fill.k{background:var(--yolk)}
 .fill.p{background:var(--rare)}
+.fill.c-ok{background:var(--ok)} .fill.c-near{background:var(--yolk)} .fill.c-bad{background:var(--bad)}
+.nw{white-space:nowrap}
+.cst{font-size:11px;font-weight:500;padding:1px 8px;border-radius:999px;margin-inline-start:6px;border:1px solid currentColor}
+.cst-ok{color:var(--ok)} .cst-near{color:var(--yolk)} .cst-bad{color:var(--bad)}
+.c-ok-t{color:var(--ok)} .c-near-t{color:var(--yolk)} .c-bad-t{color:var(--bad)}
 .win{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px}
 .win-v{font-variant-numeric:tabular-nums;font-weight:500}
 .win-d{color:var(--muted);font-size:13px;font-weight:400}
@@ -225,8 +230,8 @@ textarea{width:100%;resize:vertical;text-align:start}
 /* weekly */
 .tbl{overflow-x:auto;background:var(--surface);border-radius:var(--r)}
 .wk{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
-.wk th{font-size:11px;font-weight:500;color:var(--muted);padding:10px 4px 6px;text-align:center;white-space:nowrap}
-.wk td{padding:8px 4px;text-align:center;border-top:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+.wk th{font-size:11px;font-weight:500;color:var(--muted);padding:10px 3px 6px;text-align:center;white-space:nowrap}
+.wk td{padding:8px 3px;text-align:center;border-top:1px solid var(--line);vertical-align:middle;white-space:nowrap}
 .wk td:first-child,.wk th:first-child{padding-inline-start:10px}
 .wk td:last-child,.wk th:last-child{padding-inline-end:10px}
 .wk tr.is-today td{background:var(--raised)}
@@ -318,102 +323,104 @@ var TARGETS={ work:{k:2800,p:155}, rest:{k:2500,p:150} };
 var TYPES=[{id:'rest',label:'מנוחה'},{id:'A',label:'אימון A – עליון'},{id:'B',label:'אימון B – תחתון ובטן'},{id:'F',label:'אימון שישי – בית'}];
 var TYPE_SHORT={rest:'מנוחה',A:'A עליון',B:'B תחתון',F:'בית'};
 var HABITS=[{id:'salt',label:'מי מלח בבוקר (0.5 ל׳)',l:'מ'},{id:'mag',label:'מגנזיום בערב (2 טבליות / 200 מ״ג)',l:'ג'},{id:'creatine',label:'קריאטין (5 גרם)',l:'ק',opt:true}];
-/* Nutrition estimates: kcal (k) and protein grams (p). */
+/* Nutrition estimates: kcal (k), protein grams (p) and net carbs in grams (c: carbs minus fiber and erythritol). */
 var N={
-  scoop:{k:110,p:24}, cream:{k:135,p:1}, egg:{k:72,p:6.3}, butter:{k:125,p:0}, snack:{k:210,p:3},
+  scoop:{k:110,p:24,c:1}, cream:{k:135,p:1,c:1.3}, egg:{k:72,p:6.3,c:0.4}, butter:{k:125,p:0,c:0}, snack:{k:210,p:3,c:1.5},
   sides:[
-    {id:'avocado',label:'חצי אבוקדו',k:160,p:2},
-    {id:'salad',label:'מלפפון וחצי עגבנייה בשמן זית',k:110,p:1},
-    {id:'mushrooms',label:'פטריות צרובות בצד',k:80,p:3}
+    {id:'avocado',label:'חצי אבוקדו',k:160,p:2,c:1.8},
+    {id:'salad',label:'מלפפון וחצי עגבנייה בשמן זית',k:110,p:1,c:4.5},
+    {id:'mushrooms',label:'פטריות צרובות בצד',k:80,p:3,c:3}
   ]
 };
+/* Daily net-carb limit for staying in ketosis: up to 20 g is strict keto, 20–25 g is close to the edge, over 25 g is out. */
+var CARB={limit:25,strict:20};
 /* Food items logged by quantity.
-   Weighed items: g = default grams per unit (raw weight), kg / pg = kcal and protein per gram.
-   Counted items: k / p per unit. */
+   Weighed items: g = default grams per unit (raw weight), kg / pg / cg = kcal, protein and net carbs per gram.
+   Counted items: k / p / c per unit. */
 var FOODS={
-  entrecote:{label:'סטייק אנטריקוט',g:300,kg:2.9,pg:0.18},
-  sinta:{label:'סטייק סינטה',g:250,kg:2.2,pg:0.2},
-  burger:{label:'המבורגר קצבים',g:220,kg:2.7,pg:0.17},
-  lambchop:{label:'צלע טלה',g:100,kg:2.1,pg:0.105,note:'משקל עם העצם'},
-  asado:{label:'אסאדו / שפונדרה',g:300,kg:2.7,pg:0.1,note:'משקל עם העצם'},
-  groundbeef:{label:'בקר טחון',g:350,kg:2.54,pg:0.17,note:'משקל נא, כ-20% שומן'},
-  groundpargit:{label:'פרגית קצוצה',g:350,kg:1.5,pg:0.19,note:'משקל נא'},
-  groundmix:{label:'בקר טחון + פטריות + פרמזן',g:350,kg:2.93,pg:0.195},
-  padkrapow:{label:'פאד קפאו קטוגני + ביצת עין',g:350,kg:2.67,pg:0.2},
-  pargitoil:{label:'סטייק פרגית בשמן זית',g:350,kg:1.84,pg:0.19},
-  seafoodbutter:{label:'שרימפס / פירות ים בחמאה',g:350,kg:1.41,pg:0.19},
-  grill:{label:'נתח על הגריל / המבורגר',g:400,kg:2.85,pg:0.18},
-  steakstrips:{label:'רצועות סטייק',g:100,kg:2.0,pg:0.21,note:'משקל נא'},
+  entrecote:{label:'סטייק אנטריקוט',g:300,kg:2.9,pg:0.18,cg:0},
+  sinta:{label:'סטייק סינטה',g:250,kg:2.2,pg:0.2,cg:0},
+  burger:{label:'המבורגר קצבים',g:220,kg:2.7,pg:0.17,cg:0},
+  lambchop:{label:'צלע טלה',g:100,kg:2.1,pg:0.105,cg:0,note:'משקל עם העצם'},
+  asado:{label:'אסאדו / שפונדרה',g:300,kg:2.7,pg:0.1,cg:0,note:'משקל עם העצם'},
+  groundbeef:{label:'בקר טחון',g:350,kg:2.54,pg:0.17,cg:0,note:'משקל נא, כ-20% שומן'},
+  groundpargit:{label:'פרגית קצוצה',g:350,kg:1.5,pg:0.19,cg:0,note:'משקל נא'},
+  groundmix:{label:'בקר טחון + פטריות + פרמזן',g:350,kg:2.93,pg:0.195,cg:0.01},
+  padkrapow:{label:'פאד קפאו קטוגני + ביצת עין',g:350,kg:2.67,pg:0.2,cg:0.015},
+  pargitoil:{label:'סטייק פרגית בשמן זית',g:350,kg:1.84,pg:0.19,cg:0},
+  seafoodbutter:{label:'שרימפס / פירות ים בחמאה',g:350,kg:1.41,pg:0.19,cg:0.005},
+  grill:{label:'נתח על הגריל / המבורגר',g:400,kg:2.85,pg:0.18,cg:0},
+  steakstrips:{label:'רצועות סטייק',g:100,kg:2.0,pg:0.21,cg:0,note:'משקל נא'},
   /* Raw-meat reading of "asado on the plancha" from before 2026-11-28; it is a cold cut (asadoslice). Kept so logged days add up. */
-  asadoplancha:{label:'אסאדו נא על הפלנצ׳ה (רישום ישן)',g:100,kg:3.3,pg:0.16,note:'משקל נא, בלי עצם'},
+  asadoplancha:{label:'אסאדו נא על הפלנצ׳ה (רישום ישן)',g:100,kg:3.3,pg:0.16,cg:0,note:'משקל נא, בלי עצם'},
   /* Hendel's sliced cold cuts (bought by weight at the deli, no nutrition label), warmed in the egg pan.
      Estimates: brisket corned beef ≈ 160 kcal / 20 g protein per 100 g; the asado is heavily marbled ≈ 250 kcal / 18 g protein. */
-  cornedbeef:{label:'קורנדביף – פרוסות',g:20,kg:1.6,pg:0.2,cnt:true,note:'הכמות = מספר הפרוסות · נקניק קר, מחממים במחבת של הביצים'},
-  asadoslice:{label:'אסאדו על הפלנצ׳ה – פרוסות',g:10,kg:2.5,pg:0.18,cnt:true,note:'הכמות = מספר הפרוסות · נקניק קר, מחממים במחבת של הביצים'},
-  schnitzpargit:{label:'שניצל פרגית',g:300,kg:1.5,pg:0.19,note:'משקל נא'},
-  schnitzbreast:{label:'שניצל חזה עוף דק',g:300,kg:1.2,pg:0.225,note:'משקל נא'},
-  schnitzfillet:{label:'שניצל פילה עוף',g:300,kg:1.2,pg:0.225,note:'משקל נא'},
-  porkrinds:{label:'פורק רינדס טחון לציפוי',g:30,kg:5.44,pg:0.61,note:'מה שנדבק לעוף'},
-  coategg:{label:'ביצה לציפוי',k:72,p:6.3},
-  mustard:{label:'חרדל (כף)',k:10,p:0.6},
-  sintabone:{label:'סינטה על העצם מיושנת (דריי אייג׳)',g:500,kg:2.55,pg:0.16,note:'משקל נא עם העצם'},
-  asadobites:{label:'חטיפי אסאדו',g:300,kg:2.7,pg:0.1,note:'משקל נא עם העצם'},
+  cornedbeef:{label:'קורנדביף – פרוסות',g:20,kg:1.6,pg:0.2,cg:0.01,cnt:true,note:'הכמות = מספר הפרוסות · נקניק קר, מחממים במחבת של הביצים'},
+  asadoslice:{label:'אסאדו על הפלנצ׳ה – פרוסות',g:10,kg:2.5,pg:0.18,cg:0.01,cnt:true,note:'הכמות = מספר הפרוסות · נקניק קר, מחממים במחבת של הביצים'},
+  schnitzpargit:{label:'שניצל פרגית',g:300,kg:1.5,pg:0.19,cg:0,note:'משקל נא'},
+  schnitzbreast:{label:'שניצל חזה עוף דק',g:300,kg:1.2,pg:0.225,cg:0,note:'משקל נא'},
+  schnitzfillet:{label:'שניצל פילה עוף',g:300,kg:1.2,pg:0.225,cg:0,note:'משקל נא'},
+  porkrinds:{label:'פורק רינדס טחון לציפוי',g:30,kg:5.44,pg:0.61,cg:0,note:'מה שנדבק לעוף'},
+  coategg:{label:'ביצה לציפוי',k:72,p:6.3,c:0.4},
+  mustard:{label:'חרדל (כף)',k:10,p:0.6,c:0.5},
+  sintabone:{label:'סינטה על העצם מיושנת (דריי אייג׳)',g:500,kg:2.55,pg:0.16,cg:0,note:'משקל נא עם העצם'},
+  asadobites:{label:'חטיפי אסאדו',g:300,kg:2.7,pg:0.1,cg:0,note:'משקל נא עם העצם'},
   /* Shawarma from a stand, cooked weight (meat only). Estimates per 100 g cooked, spit fat included:
      veal 280 kcal / 25 g protein, lamb 330 / 23, turkey with lamb fat 230 / 24; mixes are half and half. */
-  shawveal:{label:'שווארמה עגל',g:300,kg:2.8,pg:0.25,note:'משקל מוכן, מהדוכן'},
-  shawlamb:{label:'שווארמה כבש',g:300,kg:3.3,pg:0.23,note:'משקל מוכן, מהדוכן'},
-  shawveallamb:{label:'שווארמה מיקס עגל כבש',g:300,kg:3.05,pg:0.24,note:'משקל מוכן, מהדוכן'},
-  shawturkeyveal:{label:'שווארמה מיקס הודו עגל',g:300,kg:2.55,pg:0.245,note:'משקל מוכן, מהדוכן'},
-  shawturkeylamb:{label:'שווארמה מיקס הודו כבש',g:300,kg:2.8,pg:0.235,note:'משקל מוכן, מהדוכן'},
-  proteinicecream:{label:'גלידת חלבון קיטוגנית (Less & More Pro) – כפות',g:15,kg:2.1,pg:0.103,note:'הכמות = מספר הכפות · קופסה שלמה = 350 גרם'},
+  shawveal:{label:'שווארמה עגל',g:300,kg:2.8,pg:0.25,cg:0.01,note:'משקל מוכן, מהדוכן'},
+  shawlamb:{label:'שווארמה כבש',g:300,kg:3.3,pg:0.23,cg:0.01,note:'משקל מוכן, מהדוכן'},
+  shawveallamb:{label:'שווארמה מיקס עגל כבש',g:300,kg:3.05,pg:0.24,cg:0.01,note:'משקל מוכן, מהדוכן'},
+  shawturkeyveal:{label:'שווארמה מיקס הודו עגל',g:300,kg:2.55,pg:0.245,cg:0.01,note:'משקל מוכן, מהדוכן'},
+  shawturkeylamb:{label:'שווארמה מיקס הודו כבש',g:300,kg:2.8,pg:0.235,cg:0.01,note:'משקל מוכן, מהדוכן'},
+  proteinicecream:{label:'גלידת חלבון קיטוגנית (Less & More Pro) – כפות',g:15,kg:2.1,pg:0.103,cg:0.04,note:'הכמות = מספר הכפות · קופסה שלמה = 350 גרם'},
   /* Keto Chef brownie mix baked with 100 g butter and 4 eggs; per 100 g baked: 400 kcal, 11 g protein (bag label). */
-  brownie:{label:'בראוניז קיטו (Keto Chef) – ריבועים',g:35,kg:4.0,pg:0.11,note:'הכמות = מספר הריבועים · ריבוע 5×5 ס״מ ≈ 35 גרם אפוי · יש בו אריתריטול'},
+  brownie:{label:'בראוניז קיטו (Keto Chef) – ריבועים',g:35,kg:4.0,pg:0.11,cg:0.031,note:'הכמות = מספר הריבועים · ריבוע 5×5 ס״מ ≈ 35 גרם אפוי · יש בו אריתריטול'},
   /* Sweetango cocoa-hazelnut spread, sweetened with erythritol and stevia; per 100 g: 371 kcal, 3.7 g protein (jar label). */
-  sweetango:{label:'ממרח שוקולד קטו (Sweetango) – כפיות',g:10,kg:3.71,pg:0.037,cnt:true,note:'הכמות = מספר הכפיות · כפית ≈ 10 גרם · יש בו אריתריטול'},
-  cauliroast:{label:'פרחי כרובית בתנור',g:200,kg:0.25,pg:0.019,note:'משקל נא'},
-  eggplantroast:{label:'חציל בתנור',g:250,kg:0.25,pg:0.01,note:'משקל נא'},
-  eggplantgrill:{label:'חציל במנגל',g:250,kg:0.25,pg:0.01,note:'משקל נא'},
+  sweetango:{label:'ממרח שוקולד קטו (Sweetango) – כפיות',g:10,kg:3.71,pg:0.037,cg:0.075,cnt:true,note:'הכמות = מספר הכפיות · כפית ≈ 10 גרם · יש בו אריתריטול'},
+  cauliroast:{label:'פרחי כרובית בתנור',g:200,kg:0.25,pg:0.019,cg:0.03,note:'משקל נא'},
+  eggplantroast:{label:'חציל בתנור',g:250,kg:0.25,pg:0.01,cg:0.029,note:'משקל נא'},
+  eggplantgrill:{label:'חציל במנגל',g:250,kg:0.25,pg:0.01,cg:0.029,note:'משקל נא'},
   /* Deli-sliced cheeses, by slice (≈20 g); typical values per 100 g: goat gouda 360 kcal / 25 g protein,
      manchego aged 12 months 430 / 27, vintage cheddar 410 / 25. */
-  goatgouda:{label:'גאודה עיזים – פרוסות',g:20,kg:3.6,pg:0.25,cnt:true,note:'הכמות = מספר הפרוסות'},
-  manchego:{label:'מנצ׳גו מיושנת – פרוסות',g:20,kg:4.3,pg:0.27,cnt:true,note:'הכמות = מספר הפרוסות'},
-  agedcheddar:{label:'צ׳דר מיושן – פרוסות',g:20,kg:4.1,pg:0.25,cnt:true,note:'הכמות = מספר הפרוסות'},
-  cheddar:{label:'פרוסת צ׳דר',k:85,p:5},
-  buche:{label:'פרוסת בושה',k:75,p:4.5},
-  hardcheese:{label:'גבינה קשה אחרת (20 גרם)',k:75,p:5},
-  parmesan:{label:'פרמזן מגורד (כף)',k:40,p:3.5},
-  friedegg:{label:'ביצת עין בחמאה',k:110,p:6.3},
-  bacon:{label:'רצועת רו בייקון',k:60,p:2.5},
-  pulledasado:{label:'אסאדו מפורק (100 גרם)',k:300,p:22},
-  tuna:{label:'פחית טונה קטנה בשמן זית',k:180,p:19},
-  avocado:{label:'חצי אבוקדו',k:160,p:2},
-  salad:{label:'סלט מלפפון-עגבנייה בשמן זית',k:110,p:1},
+  goatgouda:{label:'גאודה עיזים – פרוסות',g:20,kg:3.6,pg:0.25,cg:0.005,cnt:true,note:'הכמות = מספר הפרוסות'},
+  manchego:{label:'מנצ׳גו מיושנת – פרוסות',g:20,kg:4.3,pg:0.27,cg:0.005,cnt:true,note:'הכמות = מספר הפרוסות'},
+  agedcheddar:{label:'צ׳דר מיושן – פרוסות',g:20,kg:4.1,pg:0.25,cg:0.005,cnt:true,note:'הכמות = מספר הפרוסות'},
+  cheddar:{label:'פרוסת צ׳דר',k:85,p:5,c:0.1},
+  buche:{label:'פרוסת בושה',k:75,p:4.5,c:0.2},
+  hardcheese:{label:'גבינה קשה אחרת (20 גרם)',k:75,p:5,c:0.1},
+  parmesan:{label:'פרמזן מגורד (כף)',k:40,p:3.5,c:0.1},
+  friedegg:{label:'ביצת עין בחמאה',k:110,p:6.3,c:0.4},
+  bacon:{label:'רצועת רו בייקון',k:60,p:2.5,c:0},
+  pulledasado:{label:'אסאדו מפורק (100 גרם)',k:300,p:22,c:0},
+  tuna:{label:'פחית טונה קטנה בשמן זית',k:180,p:19,c:0},
+  avocado:{label:'חצי אבוקדו',k:160,p:2,c:1.8},
+  salad:{label:'סלט מלפפון-עגבנייה בשמן זית',k:110,p:1,c:4.5},
   /* Bundled bowl (2 cups lettuce, 2 cucumbers, 1 tbsp olive oil) from 2026-11-29, replaced the same day by the parts below.
      Kept so a day logged with it still adds up. */
-  lettucesalad:{label:'סלט חסה ומלפפונים, מלח ושמן זית (קערה, כולל כף שמן)',k:160,p:2},
+  lettucesalad:{label:'סלט חסה ומלפפונים, מלח ושמן זית (קערה, כולל כף שמן)',k:160,p:2,c:6.5},
   /* Salad parts, built each time; the oil and salt come from the add-ons. */
-  lettuce:{label:'חסה (כוס קצוצה)',k:8,p:0.6},
-  cucumber:{label:'מלפפון',k:15,p:0.7},
-  tomatohalf:{label:'חצי עגבנייה',k:11,p:0.5},
-  oliveoiltsp:{label:'שמן זית (כפית)',k:40,p:0},
-  saltpinch:{label:'מלח',k:0,p:0},
+  lettuce:{label:'חסה (כוס קצוצה)',k:8,p:0.6,c:0.6},
+  cucumber:{label:'מלפפון',k:15,p:0.7,c:3},
+  tomatohalf:{label:'חצי עגבנייה',k:11,p:0.5,c:1.7},
+  oliveoiltsp:{label:'שמן זית (כפית)',k:40,p:0,c:0},
+  saltpinch:{label:'מלח',k:0,p:0,c:0},
   /* Tahini by the tablespoon. Israeli raw tahini ≈ 640 kcal / 23 g protein per 100 g (15 g a spoon);
      prepared tahini (raw thinned about 1:1 with water and lemon, as at a shawarma stand) ≈ 20 g a spoon. */
-  tahiniready:{label:'טחינה מוכנה (כף)',k:60,p:2},
-  tahiniraw:{label:'טחינה גולמית (כף)',k:97,p:3.4},
-  mushrooms:{label:'פטריות צרובות',k:80,p:3},
-  kapaosauce:{label:'רוטב פאד קפאו (דגים / סויה, שום, צ׳ילי, בזיליקום)',k:30,p:2},
-  garlic:{label:'שום (שן)',k:5,p:0.2},
-  onion:{label:'בצל',k:16,p:0.5},
-  jalapeno:{label:'חלפיניו',k:5,p:0},
-  butter:{label:'חמאה (כף)',k:108,p:0},
-  oliveoil:{label:'שמן זית (כף)',k:120,p:0},
-  tallow:{label:'שומן בקר (כף)',k:115,p:0},
-  butter20:{label:'חמאה (20 גרם)',k:143,p:0.2},
-  eggbutter:{label:'חמאה לביצים (15–20 גרם)',k:125,p:0},
-  pecan:{label:'פקאן (חצי אגוז)',k:10,p:0.15,cnt:true},
-  macadamia:{label:'מקדמיה',k:19,p:0.2,cnt:true},
-  brazil:{label:'אגוז ברזיל',k:33,p:0.7,cnt:true}
+  tahiniready:{label:'טחינה מוכנה (כף)',k:60,p:2,c:1.2},
+  tahiniraw:{label:'טחינה גולמית (כף)',k:97,p:3.4,c:1.8},
+  mushrooms:{label:'פטריות צרובות',k:80,p:3,c:3},
+  kapaosauce:{label:'רוטב פאד קפאו (דגים / סויה, שום, צ׳ילי, בזיליקום)',k:30,p:2,c:2},
+  garlic:{label:'שום (שן)',k:5,p:0.2,c:1},
+  onion:{label:'בצל',k:16,p:0.5,c:3},
+  jalapeno:{label:'חלפיניו',k:5,p:0,c:0.5},
+  butter:{label:'חמאה (כף)',k:108,p:0,c:0},
+  oliveoil:{label:'שמן זית (כף)',k:120,p:0,c:0},
+  tallow:{label:'שומן בקר (כף)',k:115,p:0,c:0},
+  butter20:{label:'חמאה (20 גרם)',k:143,p:0.2,c:0},
+  eggbutter:{label:'חמאה לביצים (15–20 גרם)',k:125,p:0,c:0},
+  pecan:{label:'פקאן (חצי אגוז)',k:10,p:0.15,c:0.06,cnt:true},
+  macadamia:{label:'מקדמיה',k:19,p:0.2,c:0.14,cnt:true},
+  brazil:{label:'אגוז ברזיל',k:33,p:0.7,c:0.2,cnt:true}
 };
 var SNACK_GROUPS=[{label:'אגוזים – לפי מספר',ids:['pecan','macadamia','brazil']},{label:'קינוח – גלידה בכפות, בראוניז בריבועים, ממרח בכפיות',ids:['proteinicecream','brownie','sweetango']}];
 var MEALS_ITEMS={lunch:1,dinner:1,snack:1};
@@ -564,27 +571,33 @@ function mealLogged(d,m){
   return !!d.snack.on||hasItems(d.snack.items);
 }
 function foodTotals(f,it){
-  var q=Number(it&&it.q)||0; if(!f||q<=0) return {k:0,p:0};
-  if(f.kg!=null){ var g=it.g==null?f.g:Number(it.g)||0; return {k:q*g*f.kg,p:q*g*f.pg}; }
-  return {k:q*f.k,p:q*f.p};
+  var q=Number(it&&it.q)||0; if(!f||q<=0) return {k:0,p:0,c:0};
+  if(f.kg!=null){ var g=it.g==null?f.g:Number(it.g)||0; return {k:q*g*f.kg,p:q*g*f.pg,c:q*g*(f.cg||0)}; }
+  return {k:q*f.k,p:q*f.p,c:q*(f.c||0)};
 }
-function addItems(o,r){ for(var id in o){ var x=foodTotals(FOODS[id],o[id]); r.k+=x.k; r.p+=x.p; } }
+function addTo(r,x,n){ n=n==null?1:n; r.k+=x.k*n; r.p+=x.p*n; r.c+=(x.c||0)*n; }
+function addItems(o,r){ for(var id in o) addTo(r,foodTotals(FOODS[id],o[id])); }
 function totals(d){
-  var r={shake:{k:0,p:0},lunch:{k:0,p:0},dinner:{k:0,p:0},snack:{k:0,p:0}};
+  var r={shake:{k:0,p:0,c:0},lunch:{k:0,p:0,c:0},dinner:{k:0,p:0,c:0},snack:{k:0,p:0,c:0}};
   var s=Number(d.shake.scoops)||0;
-  if(s){ r.shake.k+=N.scoop.k*s; r.shake.p+=N.scoop.p*s; }
-  if(d.shake.cream){ r.shake.k+=N.cream.k; r.shake.p+=N.cream.p; }
+  if(s) addTo(r.shake,N.scoop,s);
+  if(d.shake.cream) addTo(r.shake,N.cream);
   var e=Number(d.lunch.eggs)||0;
-  if(e){ r.lunch.k+=e*N.egg.k; r.lunch.p+=e*N.egg.p; }
+  if(e) addTo(r.lunch,N.egg,e);
   addItems(d.lunch.items,r.lunch);
-  var sd=byId(N.sides,d.lunch.side); if(sd){ r.lunch.k+=sd.k; r.lunch.p+=sd.p; }
+  var sd=byId(N.sides,d.lunch.side); if(sd) addTo(r.lunch,sd);
   addItems(d.dinner.items,r.dinner);
-  if(d.snack.on){ r.snack.k+=N.snack.k; r.snack.p+=N.snack.p; }
+  if(d.snack.on) addTo(r.snack,N.snack);
   addItems(d.snack.items,r.snack);
   r.k=r.shake.k+r.lunch.k+r.dinner.k+r.snack.k;
   r.p=r.shake.p+r.lunch.p+r.dinner.p+r.snack.p;
+  r.c=r.shake.c+r.lunch.c+r.dinner.c+r.snack.c;
   return r;
 }
+/* Net carbs: one decimal under 10 g, whole grams above. */
+function cnum(c){ c=Math.max(0,c); return c<10?String(Math.round(c*10)/10):String(Math.round(c)); }
+function carbLv(c){ return c>CARB.limit?'bad':c>CARB.strict?'near':'ok'; }
+var CARB_LABEL={ok:'בקיטו',near:'קרוב לגבול',bad:'מעל הגבול'};
 function hm2min(t){ if(!/^\d{1,2}:\d{2}$/.test(t||'')) return null; var a=t.split(':'); return (+a[0])*60+(+a[1]); }
 function eatWindow(d){
   var ts=[];
@@ -602,7 +615,7 @@ function winHtml(d){
   if(w.to==null) return '<bdi dir="ltr">'+esc(w.from)+' –</bdi>';
   return '<bdi dir="ltr">'+esc(w.from)+' – '+esc(w.to)+'</bdi> <span class="win-d">('+durTxt(w.mins)+')</span>';
 }
-function mtTxt(x){ return x.k>0?'<bdi dir="ltr">'+num(x.k)+'</bdi> קק״ל · <bdi dir="ltr">'+num(x.p)+'</bdi> ג׳ חלבון':''; }
+function mtTxt(x){ return x.k>0?'<bdi dir="ltr">'+num(x.k)+'</bdi> קק״ל · <bdi dir="ltr">'+num(x.p)+'</bdi> ג׳ חלבון<br><bdi dir="ltr">'+cnum(x.c)+'</bdi> ג׳ פחמ׳ נטו':''; }
 function setLogged(s){ return !!s && s.r!=='' && s.r!=null; }
 function exDone(d,id){ var r=d.workout.ex[id]; return !!r&&Array.isArray(r.sets)&&r.sets.some(setLogged); }
 function inclineVar(d){
@@ -733,11 +746,18 @@ function meterHtml(id,label,val,target,cls,unit){
   return '<div class="meter"><div class="meter-h"><span class="lbl">'+label+'</span><span class="meter-n"><bdi dir="ltr"><b id="s-'+id+'">'+num(val)+'</b> <i id="s-'+id+'-t">'+(target?'/ '+num(target):'')+'</i></bdi>'+(unit?'<small>'+unit+'</small>':'')+'</span></div>'
     +'<div class="track"><div class="fill '+cls+'" id="s-'+id+'-f" style="width:'+pct+'%"></div></div></div>';
 }
+function carbMeterHtml(c){
+  var lv=carbLv(c);
+  return '<div class="meter"><div class="meter-h"><span class="lbl">פחמימות נטו <span class="cst cst-'+lv+'" id="s-carb-l">'+CARB_LABEL[lv]+'</span></span>'
+    +'<span class="meter-n"><bdi dir="ltr"><b id="s-carb">'+cnum(c)+'</b> <i>/ '+CARB.limit+'</i></bdi><small>גרם</small></span></div>'
+    +'<div class="track"><div class="fill c-'+lv+'" id="s-carb-f" style="width:'+Math.min(100,c/CARB.limit*100)+'%"></div></div></div>';
+}
 function summaryHtml(d){
   var t=totals(d), tg=targets(d.type);
   return '<section class="sum" aria-label="סיכום יומי">'
     +meterHtml('kcal','קלוריות',t.k,tg&&tg.k,'k','קק״ל')
     +meterHtml('prot','חלבון',t.p,tg&&tg.p,'p','גרם')
+    +carbMeterHtml(t.c)
     +'<div class="win"><span class="lbl">חלון אכילה</span><span class="win-v" id="s-win">'+winHtml(d)+'</span></div></section>';
 }
 function typeChips(d){
@@ -770,7 +790,7 @@ function shakeHtml(d,t){
   var hint='<bdi dir="ltr">~12:30</bdi>'+(d.type==='rest'?' · לא בתוכנית ביום מנוחה':'');
   return mealCard('shake','שייק אחרי אימון',hint,body,d,t);
 }
-function foodSub(f,it){ var x=foodTotals(f,it); return '<bdi dir="ltr">'+num(x.k)+'</bdi> קק״ל · <bdi dir="ltr">'+num(x.p)+'</bdi> ג׳ חלבון'; }
+function foodSub(f,it){ var x=foodTotals(f,it); return '<span class="nw"><bdi dir="ltr">'+num(x.k)+'</bdi> קק״ל ·</span> <span class="nw"><bdi dir="ltr">'+num(x.p)+'</bdi> ג׳ חלבון ·</span> <span class="nw"><bdi dir="ltr">'+cnum(x.c)+'</bdi> ג׳ פחמ׳</span>'; }
 function stepper(act,attrs,val,label,id,input){
   var mid=input?'<input type="number" id="'+id+'" '+input+' inputmode="numeric" min="0" max="50" step="1" value="'+val+'" aria-label="כמות, '+label+'">':'<b dir="ltr"'+(id?' id="'+id+'"':'')+'>'+val+'</b>';
   return '<div class="stp"><button data-act="'+act+'" '+attrs+' data-d="-1" aria-label="פחות '+label+'">−</button>'+mid+'<button data-act="'+act+'" '+attrs+' data-d="1" aria-label="עוד '+label+'">+</button></div>';
@@ -889,6 +909,10 @@ function updateSummary(){
   if((el=$('#s-prot'))) el.textContent=num(t.p);
   if((el=$('#s-kcal-f'))) el.style.width=(tg?Math.min(100,t.k/tg.k*100):0)+'%';
   if((el=$('#s-prot-f'))) el.style.width=(tg?Math.min(100,t.p/tg.p*100):0)+'%';
+  var lv=carbLv(t.c);
+  if((el=$('#s-carb'))) el.textContent=cnum(t.c);
+  if((el=$('#s-carb-f'))){ el.style.width=Math.min(100,t.c/CARB.limit*100)+'%'; el.className='fill c-'+lv; }
+  if((el=$('#s-carb-l'))){ el.textContent=CARB_LABEL[lv]; el.className='cst cst-'+lv; }
   if((el=$('#s-win'))) el.innerHTML=winHtml(d);
   ['shake','lunch','dinner','snack'].forEach(function(m){ var x=$('#mt-'+m); if(x) x.innerHTML=mtTxt(t[m]); });
   var dot=$('[data-dot="'+ui.date+'"]'); if(dot) dot.classList.toggle('on',hasActivity(d));
@@ -1043,7 +1067,7 @@ function weightAt(date){
 /* A day counts towards intake averages once it is over, or today once dinner is logged. */
 function weekStats(ws){
   var today=todayStr(), first=firstDay();
-  var s={any:false,full:0,k:0,p:0,tn:0,ak:0,ap:0,tk:0,tp:0,lowK:0,hitP:0,wins:[],veg:0,hab:{},habN:{},sess:{A:0,B:0,F:0},done:0,total:0};
+  var s={any:false,full:0,k:0,p:0,c:0,carbOk:0,carbMax:null,tn:0,ak:0,ap:0,tk:0,tp:0,lowK:0,hitP:0,wins:[],veg:0,hab:{},habN:{},sess:{A:0,B:0,F:0},done:0,total:0};
   HABITS.forEach(function(h){ s.hab[h.id]=0; s.habN[h.id]=0; });
   for(var i=0;i<7;i++){
     var ds=addDays(ws,i); if(ds>today) break;
@@ -1052,7 +1076,7 @@ function weekStats(ws){
     if(hasActivity(days[ds])) s.any=true;
     HABITS.forEach(function(h){ if(d.habits[h.id]){ s.hab[h.id]++; s.habN[h.id]++; } else if(!isToday) s.habN[h.id]++; });
     if(t.k>0&&(!isToday||mealLogged(d,'dinner'))){
-      s.full++; s.k+=t.k; s.p+=t.p; if(hasVeg(d)) s.veg++;
+      s.full++; s.k+=t.k; s.p+=t.p; s.c+=t.c; if(t.c<=CARB.limit) s.carbOk++; if(!s.carbMax||t.c>s.carbMax.c) s.carbMax={ds:ds,c:t.c}; if(hasVeg(d)) s.veg++;
       if(tg){ s.tn++; s.ak+=t.k; s.ap+=t.p; s.tk+=tg.k; s.tp+=tg.p; if(t.k<tg.k*0.9) s.lowK++; if(t.p>=tg.p*0.9) s.hitP++; }
       if(w&&w.mins!=null) s.wins.push({ds:ds,mins:w.mins});
     }
@@ -1133,6 +1157,11 @@ function insights(ws){
   }else if(s.full){
     add(o.diet,'info','קלוריות וחלבון: ממוצע '+L(num(s.k/s.full))+' קק״ל ו-'+L(num(s.p/s.full))+' ג׳ חלבון ליום. להשוואה ליעד צריך לסמן סוג יום (אימון / מנוחה).');
   }
+  if(s.full){
+    var ac=s.c/s.full, cm=s.carbMax;
+    add(o.diet,s.carbOk===s.full?'ok':'warn','פחמימות נטו: ממוצע '+L(cnum(ac))+' ג׳ ליום; '+L(s.carbOk)+' מתוך '+L(s.full)+' ימים עד '+L(CARB.limit)+' ג׳.'
+      +(cm.c>CARB.limit?' הכי גבוה: יום '+HE_D[fromYmd(cm.ds).getDay()]+', '+L(cnum(cm.c))+' ג׳.':''));
+  }
   if(s.full>=3&&p.full>=3) add(o.diet,'info','מול השבוע הקודם, ממוצע ליום: קלוריות '+L(signed(s.k/s.full-p.k/p.full))+', חלבון '+L(signed(s.p/s.full-p.p/p.full))+' ג׳.');
   if(s.wins.length){
     var sum=0, within=0, lng=s.wins[0];
@@ -1173,29 +1202,30 @@ function insightsHtml(ws){
 
 /* ---------- rendering: weekly ---------- */
 function weekHtml(){
-  var ws=weekStart(ui.date), today=todayStr(), rows='', a={k:0,p:0,n:0,win:0,wn:0,work:0,salt:0,mag:0,creatine:0};
+  var ws=weekStart(ui.date), today=todayStr(), rows='', a={k:0,p:0,c:0,n:0,win:0,wn:0,work:0,salt:0,mag:0,creatine:0};
   for(var i=0;i<7;i++){
     var ds=addDays(ws,i), d=viewDay(ds), t=totals(d), w=eatWindow(d), wk='<span class="faint">—</span>';
     if(d.type==='rest') wk='מנוחה';
     else if(isWork(d.type)){ var c=setCount(d,ds); if(c.done>0) a.work++; wk=(c.done>0?'✓ ':'')+TYPE_SHORT[d.type]+'<small dir="ltr">'+c.done+'/'+c.total+'</small>'; }
-    if(t.k>0){ a.k+=t.k; a.p+=t.p; a.n++; }
+    if(t.k>0){ a.k+=t.k; a.p+=t.p; a.c+=t.c; a.n++; }
     if(w&&w.mins!=null){ a.win+=w.mins; a.wn++; }
     HABITS.forEach(function(hb){ if(d.habits[hb.id]) a[hb.id]++; });
     rows+='<tr class="'+(ds===today?'is-today':'')+'"><td><button class="dayb" data-act="goto" data-v="'+ds+'" aria-label="פתיחת יום '+HE_D[i]+'"><b>'+HE_L[i]+'</b><span dir="ltr">'+dm(ds)+'</span></button></td>'
       +'<td>'+wk+'</td>'
       +'<td dir="ltr">'+(t.k>0?num(t.k):'<span class="faint">—</span>')+'</td>'
       +'<td dir="ltr">'+(t.k>0?num(t.p):'<span class="faint">—</span>')+'</td>'
+      +'<td dir="ltr">'+(t.k>0?'<b class="c-'+carbLv(t.c)+'-t">'+cnum(t.c)+'</b>':'<span class="faint">—</span>')+'</td>'
       +'<td>'+(w?(w.mins!=null?durShort(w.mins):'')+'<small dir="ltr">'+esc(w.from)+(w.to?'–'+esc(w.to):'')+'</small>':'<span class="faint">—</span>')+'</td>'
       +'<td><span class="hd">'+HABITS.map(function(hb){ return '<i class="'+(d.habits[hb.id]?'on':'')+'">'+hb.l+'</i>'; }).join('')+'</span></td></tr>';
   }
   var h='<div class="nav"><button class="ico" data-act="week" data-v="-7" aria-label="שבוע קודם">'+chev('r')+'</button>'
     +'<div class="nav-t"><h2>שבוע <bdi dir="ltr">'+dm(ws)+' – '+dm(addDays(ws,6))+'</bdi></h2>'+(weekStart(today)!==ws?'<button data-act="today">חזרה לשבוע הנוכחי</button>':'')+'</div>'
     +'<button class="ico" data-act="week" data-v="7" aria-label="שבוע הבא">'+chev('l')+'</button></div>';
-  h+='<div class="tbl"><table class="wk"><thead><tr><th>יום</th><th>אימון</th><th>קק״ל</th><th>חלבון</th><th>חלון אכילה</th><th>הרגלים</th></tr></thead><tbody>'+rows+'</tbody>'
+  h+='<div class="tbl"><table class="wk"><thead><tr><th>יום</th><th>אימון</th><th>קק״ל</th><th>חלבון</th><th>פחמ׳<small>נטו</small></th><th>חלון אכילה</th><th>הרגלים</th></tr></thead><tbody>'+rows+'</tbody>'
     +'<tfoot><tr><td>ממוצע</td><td><bdi dir="ltr">'+a.work+'/5</bdi><small>אימונים</small></td>'
-    +'<td dir="ltr">'+(a.n?num(a.k/a.n):'—')+'</td><td dir="ltr">'+(a.n?num(a.p/a.n):'—')+'</td>'
+    +'<td dir="ltr">'+(a.n?num(a.k/a.n):'—')+'</td><td dir="ltr">'+(a.n?num(a.p/a.n):'—')+'</td><td dir="ltr">'+(a.n?cnum(a.c/a.n):'—')+'</td>'
     +'<td>'+(a.wn?durShort(a.win/a.wn):'—')+'</td><td></td></tr></tfoot></table></div>';
-  h+='<p class="hint">הממוצעים מחושבים לפי ימים שנרשמו בהם ארוחות (<bdi dir="ltr">'+a.n+'</bdi>). הרגלים: מ – מי מלח <bdi dir="ltr">'+a.salt+'/7</bdi> · ג – מגנזיום <bdi dir="ltr">'+a.mag+'/7</bdi> · ק – קריאטין <bdi dir="ltr">'+a.creatine+'/7</bdi></p>';
+  h+='<p class="hint">הממוצעים מחושבים לפי ימים שנרשמו בהם ארוחות (<bdi dir="ltr">'+a.n+'</bdi>). פחמימות נטו: ירוק עד <bdi dir="ltr">'+CARB.strict+'</bdi> ג׳, צהוב עד <bdi dir="ltr">'+CARB.limit+'</bdi>, אדום מעל. הרגלים: מ – מי מלח <bdi dir="ltr">'+a.salt+'/7</bdi> · ג – מגנזיום <bdi dir="ltr">'+a.mag+'/7</bdi> · ק – קריאטין <bdi dir="ltr">'+a.creatine+'/7</bdi></p>';
   h+=insightsHtml(ws);
   h+='<section class="card"><header class="card-h"><h3>גיבוי</h3></header>'
     +'<p class="hint" id="sync-note">'+syncNote()+'</p>'
