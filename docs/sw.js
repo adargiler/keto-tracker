@@ -1,5 +1,5 @@
 /* Offline support. Pages come from the network when it answers within 3 seconds, otherwise from the cache. */
-const CACHE = 'keto-b7b8f1a0ba';
+const CACHE = 'keto-08baf80dfa';
 const SHELL = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -320,7 +320,7 @@ var N={
 var CARB={limit:20,edge:25};
 /* Food items logged by quantity.
    Weighed items: g = default grams per unit (raw weight), kg / pg / cg = kcal, protein and net carbs per gram.
-   Counted items: k / p / c per unit. */
+   Counted items: k / p / c per unit. step = the − / + step when it is not the default (1, or ½ for weighed items). */
 var FOODS={
   entrecote:{label:'סטייק אנטריקוט',g:300,kg:2.9,pg:0.18,cg:0},
   sinta:{label:'סטייק סינטה',g:250,kg:2.2,pg:0.2,cg:0},
@@ -356,6 +356,10 @@ var FOODS={
   shawveallamb:{label:'שווארמה מיקס עגל כבש',g:300,kg:3.05,pg:0.24,cg:0.01,note:'משקל מוכן, מהדוכן'},
   shawturkeyveal:{label:'שווארמה מיקס הודו עגל',g:300,kg:2.55,pg:0.245,cg:0.01,note:'משקל מוכן, מהדוכן'},
   shawturkeylamb:{label:'שווארמה מיקס הודו כבש',g:300,kg:2.8,pg:0.235,cg:0.01,note:'משקל מוכן, מהדוכן'},
+  /* Keto moussaka, home-made 2026-12-01, a portion = a quarter of the pan. Whole pan: 700 g eggplant baked with olive-oil spray,
+     500 g ground beef 70/30, 3–4 garlic cloves, 240 g Pomì passata (label carbs exclude fibre: 4 g per 100 g), 248 g sweet cream 38%,
+     110 g cream cheese 30%, 1 egg L, 100 g grated Emek 28% ≈ 3,640 kcal, 123 g protein, 45 g net carbs. */
+  moussaka:{label:'מוסקה קטו – רבע תבנית',k:910,p:31,c:11.3,step:0.5},
   proteinicecream:{label:'גלידת חלבון קיטוגנית (Less & More Pro) – כפות',g:15,kg:2.1,pg:0.103,cg:0.04,note:'הכמות = מספר הכפות · קופסה שלמה = 350 גרם'},
   /* Keto Chef brownie mix baked with 100 g butter and 4 eggs; per 100 g baked: 400 kcal, 11 g protein (bag label). */
   brownie:{label:'בראוניז קיטו (Keto Chef) – ריבועים',g:35,kg:4.0,pg:0.11,cg:0.031,note:'הכמות = מספר הריבועים · ריבוע 5×5 ס״מ ≈ 35 גרם אפוי · יש בו אריתריטול'},
@@ -419,6 +423,7 @@ var LUNCH_GROUPS=[
 var DINNER_GROUPS=[
   {label:'נתחים על הגריל והמבורגרים',ids:['entrecote','sinta','sintabone','burger','lambchop','asado','asadobites']},
   {label:'שווארמה מהדוכן – 300 גרם מוכן, וטחינה בכפות',ids:['shawveal','shawlamb','shawveallamb','shawturkeyveal','shawturkeylamb','tahiniready']},
+  {label:'מהתנור בבית – לפי מנות (אפשר חצי)',ids:['moussaka']},
   {label:'קצוץ ומוקפצים – בוחרים בסיס ומוסיפים תוספות',ids:['groundbeef','pargitoil','seafoodbutter']},
   {label:'שניצל קטו – עוף, ציפוי, ושומן בקר (כמה כפות נספגו, לא כמה נשאר במחבת)',ids:['schnitzpargit','schnitzbreast','schnitzfillet','porkrinds','coategg','mustard','tallow']},
   {label:'ירקות בתנור ובמנגל – את שמן הזית מוסיפים בכפות',ids:['cauliroast','eggplantroast','eggplantgrill','oliveoil']},
@@ -1483,7 +1488,7 @@ function onAct(el){
       var fm=el.dataset.meal, fd=FOODS[v]; if(!fd||!MEALS_ITEMS[fm]) return;
       mutate(date,function(d){
         var it=d[fm].items[v], q=it?Number(it.q)||0:0;
-        q+=act==='fadd'?1:Number(el.dataset.d)*(fd.kg!=null&&!fd.cnt?0.5:1);
+        q+=act==='fadd'?1:Number(el.dataset.d)*(fd.step||(fd.kg!=null&&!fd.cnt?0.5:1));
         if(q<=0) delete d[fm].items[v];
         else if(it) it.q=Math.min(50,q);
         else d[fm].items[v]=fd.kg!=null?{q:q,g:fd.g}:{q:q};

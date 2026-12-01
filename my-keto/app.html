@@ -330,6 +330,8 @@ var FOODS={
   shawturkeyveal:{label:'שווארמה מיקס הודו עגל',sub:'300 גרם מוכן, מהדוכן · ½ = 150 גרם',k:765,p:73.5,c:3,grp:'meat',step:0.5},
   shawturkeylamb:{label:'שווארמה מיקס הודו כבש',sub:'300 גרם מוכן, מהדוכן · ½ = 150 גרם',k:840,p:70.5,c:3,grp:'meat',step:0.5},
   /* Raw-meat reading from before 2026-11-28; "asado on the plancha" is a sliced cold cut (asadoslice). Kept so logged days add up. */
+  /* Keto moussaka, home-made 2026-12-01 (same figures as index.html): whole pan ≈ 3,640 kcal, 123 g protein, 45 g net carbs; a portion = a quarter. */
+  moussaka:{label:'מוסקה קטו',sub:'רבע תבנית (מנה גדולה) · ½ = שמינית תבנית',k:910,p:31,c:11.3,grp:'meat',step:0.5},
   asadoplancha:{label:'אסאדו נא על הפלנצ׳ה',sub:'100 גרם נא, בלי עצם',k:330,p:16,c:0,grp:'meat',step:0.5,hide:true},
   /* Sliced cold cuts warmed in the egg pan; estimates until there is a label (same per-gram figures as index.html). */
   cornedbeef:{label:'פרוסות קורנדביף',sub:'פרוסה (כ־20 גרם) – נקניק קר, אפשר לחמם במחבת של הביצים',k:32,p:4,c:0.2,grp:'meat'},
@@ -927,17 +929,23 @@ function weighHtml(){
 
 /* ---------- weekly view ---------- */
 function weekData(ws){
-  var rows=[], logged=[], sum={k:0,p:0,c:0}, okC=0, t=todayStr();
+  var rows=[], logged=[], sum={k:0,p:0,c:0}, okC=0, t=todayStr(), src={}, max=null;
   for(var i=0;i<7;i++){
     var date=addDays(ws,i), d=S.days[date], tot=dayLogged(d)?dayTot(d):null;
     rows.push({date:date,tot:tot,future:date>t});
-    if(tot){ logged.push(date); sum.k+=tot.k; sum.p+=tot.p; sum.c+=tot.c; if(tot.c<=S.targets.c+0.05) okC++; }
+    if(tot){
+      logged.push(date); sum.k+=tot.k; sum.p+=tot.p; sum.c+=tot.c; if(tot.c<=S.targets.c+0.05) okC++;
+      if(!max||tot.c>max.c) max={date:date,c:tot.c};
+      /* where the week's net carbs came from, per food */
+      MEALS.forEach(function(m){ var o=d.m[m.id]||{}; for(var id in o){ var c=itemTot(id,o[id]).c; if(c>0) src[id]=(src[id]||0)+c; } });
+      var cc=cupsTot(d).c; if(cc>0) src.creamtbsp=(src.creamtbsp||0)+cc;
+    }
   }
   var n=logged.length;
   /* The week's own weigh-in (normally its Monday) and the next Monday's, which shows how the week went. */
   function firstIn(from,n){ for(var j=0;j<n;j++){ var dd=addDays(from,j); if(S.weights[dd]) return {date:dd,kg:S.weights[dd].kg,per:S.weights[dd].per}; } return null; }
   var wStart=firstIn(ws,7), wEnd=firstIn(addDays(ws,7),3);
-  return {ws:ws,we:addDays(ws,6),rows:rows,n:n,avg:n?{k:sum.k/n,p:sum.p/n,c:sum.c/n}:null,okC:okC,wStart:wStart,wEnd:wEnd};
+  return {ws:ws,we:addDays(ws,6),rows:rows,n:n,avg:n?{k:sum.k/n,p:sum.p/n,c:sum.c/n}:null,okC:okC,wStart:wStart,wEnd:wEnd,src:src,max:max};
 }
 function changeWords(x){
   var r=Math.round(x*10)/10;
@@ -961,15 +969,28 @@ function shareText(w){
   } else lines.push('לא נרשם אוכל השבוע.');
   return lines.join('\n');
 }
-function weekNotes(w){
-  var T=S.targets, out=[];
+function sgnInt(x){ var r=Math.round(x); return (r>0?'+':r<0?'−':'')+num(Math.abs(r)); }
+/* The week's conclusions: keto (net carbs), where the carbs came from, calories, protein, the change from last week and the weigh-in. */
+function weekNotes(w,pw){
+  var T=S.targets, out=[], pr=S.profile;
   if(!w.avg) return out;
-  out.push(w.okC===w.n?{c:'ok',h:'כל הימים שנרשמו היו עד '+L(T.c)+' ג׳ פחמימות נטו.'}:{c:'warn',h:L(w.n-w.okC)+' מתוך '+L(w.n)+' ימים היו מעל '+L(T.c)+' ג׳ פחמימות נטו.'});
-  var kd=w.avg.k-T.k;
-  if(kd>T.k*0.1) out.push({c:'warn',h:'ממוצע הקלוריות גבוה מהיעד בכ־'+L(num(kd))+'. הכי קל להוריד: שמנת בקפה, אגוזים ושמן.'});
-  else if(kd<-T.k*0.25) out.push({c:'warn',h:'ממוצע הקלוריות נמוך מהיעד בהרבה. אכילה מעטה מדי לאורך זמן מקשה – עדיף להתקרב ליעד.'});
-  else out.push({c:'ok',h:'הקלוריות קרובות ליעד.'});
-  out.push(w.avg.p>=T.p*0.9?{c:'ok',h:'חלבון בממוצע '+L(num(w.avg.p))+' ג׳ – כמעט או מעל היעד.'}:{c:'warn',h:'חלבון בממוצע '+L(num(w.avg.p))+' ג׳ מתוך '+L(T.p)+'. עוד ביצה או מנת עוף עוזרות לשמור על השריר ולשובע.'});
+  out.push(w.okC===w.n
+    ?{c:'ok',h:'קיטו: ממוצע '+L(fmtC(w.avg.c))+' ג׳ פחמימות נטו ליום, וכל '+L(w.n)+' הימים שנרשמו היו עד '+L(T.c)+' ג׳.'}
+    :{c:'warn',h:'קיטו: ממוצע '+L(fmtC(w.avg.c))+' ג׳ פחמימות נטו ליום; '+L(w.okC)+' מתוך '+L(w.n)+' ימים עד '+L(T.c)+' ג׳. הכי גבוה: יום '+HE_D[fromYmd(w.max.date).getDay()]+', '+L(fmtC(w.max.c))+' ג׳.'});
+  var top=Object.keys(w.src).filter(function(id){ return w.src[id]>=0.5&&food(id); }).sort(function(a,b){ return w.src[b]-w.src[a]; }).slice(0,3);
+  if(top.length) out.push({c:'',h:'רוב הפחמימות השבוע הגיעו מ: '+top.map(function(id){ return esc(food(id).label)+' ('+L(fmtC(w.src[id]))+' ג׳)'; }).join(', ')+'.'});
+  var kd=w.avg.k-T.k, kt='קלוריות: ממוצע '+L(num(w.avg.k))+' ליום מול יעד '+L(num(T.k))+'. ';
+  if(kd>T.k*0.1) out.push({c:'warn',h:kt+'יותר מהיעד בכ־'+L(num(kd))+' ליום. הכי קל להוריד: שמנת בקפה, אגוזים ושמן.'});
+  else if(kd<-T.k*0.25) out.push({c:'warn',h:kt+'הרבה מתחת ליעד. אכילה מעטה מדי לאורך זמן מקשה – עדיף להתקרב ליעד.'});
+  else out.push({c:'ok',h:kt+'קרוב ליעד.'});
+  out.push(w.avg.p>=T.p*0.9?{c:'ok',h:'חלבון: ממוצע '+L(num(w.avg.p))+' ג׳ ליום – כמעט או מעל היעד ('+L(T.p)+' ג׳).'}:{c:'warn',h:'חלבון: ממוצע '+L(num(w.avg.p))+' ג׳ מתוך '+L(T.p)+'. עוד ביצה או מנת עוף עוזרות לשמור על השריר ולשובע.'});
+  if(pw&&pw.n>=3&&w.n>=3) out.push({c:'',h:'מול השבוע הקודם, ממוצע ליום: פחמימות '+L(signed(w.avg.c-pw.avg.c))+' ג׳, קלוריות '+L(sgnInt(w.avg.k-pw.avg.k))+', חלבון '+L(sgnInt(w.avg.p-pw.avg.p))+' ג׳.'});
+  if(w.wStart&&w.wEnd){
+    var dw=Math.round((w.wEnd.kg-w.wStart.kg)*10)/10, toGoal=pr.goalKg&&w.wEnd.kg>pr.goalKg?' עד היעד: '+L(kg1(w.wEnd.kg-pr.goalKg))+' ק״ג.':'';
+    if(dw<0) out.push({c:'ok',h:'משקל: '+changeWords(dw)+' בשבוע הזה.'+toGoal});
+    else if(dw>0&&w.wEnd.per) out.push({c:'',h:'משקל: '+changeWords(dw)+' – בשבוע המחזור זה בדרך כלל מים, לא שומן.'+toGoal});
+    else out.push({c:'',h:'משקל: '+changeWords(dw)+' בשבוע הזה. מסתכלים על המגמה של כמה שבועות.'+toGoal});
+  }
   if(w.n<5&&w.ws<mondayOf(todayStr())) out.push({c:'',h:'נרשמו '+L(w.n)+' ימים מתוך 7 – ככל שנרשמים יותר ימים, הסיכום מדויק יותר.'});
   return out;
 }
@@ -987,8 +1008,7 @@ function weekHtml(){
   if(w.avg){
     h+='<div class="avg"><div><span>פחמ׳ נטו</span><b>'+L(fmtC(w.avg.c))+'</b><span>יעד עד '+L(T.c)+' ג׳</span></div>'
       +'<div><span>קלוריות</span><b>'+L(num(w.avg.k))+'</b><span>יעד '+L(num(T.k))+'</span></div>'
-      +'<div><span>חלבון</span><b>'+L(num(w.avg.p))+'</b><span>יעד '+L(T.p)+' ג׳</span></div></div>'
-      +'<ul class="ins">'+weekNotes(w).map(function(x){ return '<li class="'+x.c+'">'+x.h+'</li>'; }).join('')+'</ul>';
+      +'<div><span>חלבון</span><b>'+L(num(w.avg.p))+'</b><span>יעד '+L(T.p)+' ג׳</span></div></div>';
   }
   if(w.wStart||w.wEnd){
     h+='<div class="kv">'
@@ -998,6 +1018,8 @@ function weekHtml(){
       +'</div>';
   }
   h+='</section>';
+  if(w.avg) h+='<section class="card"><div class="card-h"><h3>מסקנות השבוע</h3></div><ul class="ins">'
+    +weekNotes(w,weekData(addDays(ws,-7))).map(function(x){ return '<li class="'+x.c+'">'+x.h+'</li>'; }).join('')+'</ul></section>';
   h+='<section class="card"><table class="wk"><thead><tr><th>יום</th><th>פחמ׳ נטו</th><th>קלוריות</th><th>חלבון</th></tr></thead><tbody>'
     +w.rows.map(function(r){
       var dd=fromYmd(r.date);
