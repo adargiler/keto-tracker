@@ -130,6 +130,9 @@ bdi,[dir="ltr"]{unicode-bidi:isolate}
 .picker{display:flex;flex-direction:column;gap:12px;padding:12px;border-radius:14px;border:1px solid var(--line)}
 .pk-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .eggb{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:var(--raised)}
+.eggsz{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.szs{display:inline-flex;gap:6px}
+.szs .tagbtn{min-width:52px;font-weight:700}
 .eggs4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .eggc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;border-radius:12px;background:var(--surface);border:1px solid var(--line);min-width:0}
 .eggc.on{border-color:var(--accent)}
@@ -348,8 +351,8 @@ var FOODS={
   seafoodbutter:{label:'שרימפס / פירות ים בחמאה',sub:'מנה (כ־200 גרם)',k:280,p:38,c:1,grp:'fish',step:0.5},
   /* eggs and cheese */
   /* Eggs by style (size L). Fried styles count the egg only; the fat is chosen separately (FRY). */
-  egg:{label:'ביצה קשה',sub:'ביצה בגודל L',k:72,p:6.3,c:0.4,grp:'egg',egg:'קשה'},
-  eggsoft:{label:'ביצה רכה',sub:'ביצה בגודל L',k:72,p:6.3,c:0.4,grp:'egg',egg:'רכה'},
+  egg:{label:'ביצה קשה',sub:'ביצה אחת · הגודל (L / XL) נבחר בלוח הביצים',k:72,p:6.3,c:0.4,grp:'egg',egg:'קשה'},
+  eggsoft:{label:'ביצה רכה',sub:'ביצה אחת · הגודל (L / XL) נבחר בלוח הביצים',k:72,p:6.3,c:0.4,grp:'egg',egg:'רכה'},
   eggsunny:{label:'ביצת עין',sub:'ביצה אחת · השומן נבחר בנפרד',k:72,p:6.3,c:0.4,grp:'egg',egg:'עין',fry:true},
   eggscrambled:{label:'חביתה / מקושקשת',sub:'לפי מספר הביצים · השומן נבחר בנפרד',k:72,p:6.3,c:0.4,grp:'egg',egg:'חביתה / מקושקשת',fry:true},
   /* Before 2026-11-28 fried eggs included the fat; kept so days logged with it still add up. */
@@ -443,6 +446,13 @@ var MEALS=[
 var MEAL_LABEL={}; MEALS.forEach(function(m){ MEAL_LABEL[m.id]=m.label; });
 var MAX_CUPS=8, DEFAULT_SPOONS=4; /* her usual: ¼ cup of cream ≈ 4 tablespoons */
 var EGG_STYLES=['egg','eggsoft','eggsunny','eggscrambled'];
+/* Egg sizes as sold in Israel (EU classes, weight in the shell): L 63–73 g ≈ 58 g eaten, XL over 73 g ≈ 66 g eaten;
+   raw egg per 100 g: 143 kcal, 12.6 g protein, 0.7 g carbs. A day records its size in d.esz; days from before the choice
+   (no esz) keep the egg styles' own figures (72 kcal) so their totals do not change. Same values as index.html. */
+var EGG={L:{k:83,p:7.3,c:0.4},XL:{k:95,p:8.3,c:0.5}};
+function eggOf(d){ return (d&&EGG[d.esz])||null; }
+function eggPref(){ return S.eggSize==='L'?'L':'XL'; }
+function dayHasEggs(d){ return !!d&&MEALS.some(function(m){ var o=d.m[m.id]||{}; return EGG_STYLES.some(function(id){ return o[id]>0; }); }); }
 var FRY=['fryoil','frybutter','frytallow','frycoconut','fryavocado','fryspray'];
 /* Meals that always show the eggs panel; any other meal shows it once it has eggs in it. */
 var EGG_MEALS={lunch:1};
@@ -454,7 +464,7 @@ var ACTS=[
 
 /* ---------- state ---------- */
 var LS_KEY='my-keto-v1';
-function blankState(){ return {v:1,profile:null,targets:null,days:{},weights:{},custom:{},lastBackup:0,introSeen:false}; }
+function blankState(){ return {v:1,profile:null,targets:null,days:{},weights:{},custom:{},lastBackup:0,introSeen:false,eggSize:'XL'}; }
 var S=blankState();
 var ui={tab:'daily',date:todayStr(),pick:null,pickGrp:null,pickQ:'',newFood:null,wPer:false,wMsg:'',wErr:false,delW:null,week:null,
   su:null,suMsg:'',editProfile:false,bkMsg:'',bkErr:false,bkText:'',pendingImport:null,shareMsg:'',tMsg:''};
@@ -481,6 +491,7 @@ function normDay(d,custom){
     if(src&&typeof src==='object') Object.keys(src).forEach(function(id){ var q=+src[id]; if(q>0&&(FOODS[id]||custom[id])){ o[id]=clampQ(q); any=true; } });
     out.m[m.id]=o;
   });
+  if(d.esz==='L'||d.esz==='XL') out.esz=d.esz;
   if(Array.isArray(d.cups)&&d.cups.length){
     out.cups=d.cups.slice(0,MAX_CUPS).map(function(x){ x=+x; return x>0?Math.min(20,Math.round(x*2)/2):0; });
     any=true;
@@ -503,6 +514,7 @@ function normState(o){
   });
   s.lastBackup=+o.lastBackup||0;
   s.introSeen=!!o.introSeen;
+  s.eggSize=o.eggSize==='L'?'L':'XL';
   if(s.profile&&!s.targets) s.targets=calcTargets(s.profile);
   return s;
 }
@@ -528,14 +540,15 @@ function calcTargets(pr,kg){
 
 /* ---------- food maths ---------- */
 function food(id){ return FOODS[id]||S.custom[id]||null; }
-function itemTot(id,q){ var f=food(id); return f?{k:f.k*q,p:f.p*q,c:f.c*q}:{k:0,p:0,c:0}; }
-function mealTot(o){ var r={k:0,p:0,c:0}; for(var id in o){ var x=itemTot(id,o[id]); r.k+=x.k; r.p+=x.p; r.c+=x.c; } return r; }
+function itemTot(id,q,E){ var f=food(id); if(f&&E&&EGG_STYLES.indexOf(id)>=0) f=E; return f?{k:f.k*q,p:f.p*q,c:f.c*q}:{k:0,p:0,c:0}; }
+function mealTot(o,E){ var r={k:0,p:0,c:0}; for(var id in o){ var x=itemTot(id,o[id],E); r.k+=x.k; r.p+=x.p; r.c+=x.c; } return r; }
 /* Cream in the day's coffees: tablespoons of sweet cream 38%, summed over the cups. */
 function cupSpoons(d){ return d&&Array.isArray(d.cups)?d.cups.reduce(function(a,b){ return a+(+b||0); },0):0; }
 function cupsTot(d){ var s=cupSpoons(d), f=FOODS.creamtbsp; return {k:s*f.k,p:s*f.p,c:s*f.c}; }
 function dayTot(d){
   var r={k:0,p:0,c:0}; if(!d) return r;
-  MEALS.forEach(function(m){ var x=mealTot(d.m[m.id]||{}); r.k+=x.k; r.p+=x.p; r.c+=x.c; });
+  var E=eggOf(d);
+  MEALS.forEach(function(m){ var x=mealTot(d.m[m.id]||{},E); r.k+=x.k; r.p+=x.p; r.c+=x.c; });
   var cx=cupsTot(d); r.k+=cx.k; r.p+=cx.p; r.c+=cx.c;
   return r;
 }
@@ -545,7 +558,9 @@ function editDay(date,fn){
   var d=S.days[date];
   if(!d){ d={m:{}}; MEALS.forEach(function(m){ d.m[m.id]={}; }); S.days[date]=d; }
   MEALS.forEach(function(m){ if(!d.m[m.id]) d.m[m.id]={}; });
+  var had=dayHasEggs(d);
   fn(d);
+  if(!d.esz&&!had&&dayHasEggs(d)) d.esz=eggPref();
   if(d.cups&&!d.cups.length) delete d.cups;
   if(!dayLogged(d)&&!d.cups) delete S.days[date];
   save();
@@ -703,10 +718,13 @@ function eggsDesc(e){
   FRY.forEach(function(id){ if(e[id]) parts.push(FOODS[id].short+' '+L(qtxt(e[id]))+' '+fatUnit(id,e[id])); });
   return parts.join(' · ');
 }
-function eggPanelHtml(mealId,o){
+function eggPanelHtml(mealId,o,d){
   var eggs=EGG_STYLES.reduce(function(n,id){ return n+(o[id]||0); },0), fried=friedCount(o);
-  var fat=FRY.filter(function(id){ return o[id]; })[0]||null, t=mealTot(eggPart(o));
-  var h='<div class="eggb"><div class="card-h"><span class="lbl">ביצים – כמה ואיך</span>'+(eggs?'<span class="mt">'+L(num(t.k))+' קק״ל · '+L(num(t.p))+' ג׳ חלבון</span>':'')+'</div>';
+  var fat=FRY.filter(function(id){ return o[id]; })[0]||null, t=mealTot(eggPart(o),eggOf(d));
+  var sz=(d&&d.esz)||(dayHasEggs(d)?'':eggPref());
+  var h='<div class="eggb"><div class="card-h"><span class="lbl">ביצים – כמה ואיך</span>'+(eggs?'<span class="mt">'+L(num(t.k))+' קק״ל · '+L(num(t.p))+' ג׳ חלבון</span>':'')+'</div>'
+    +'<div class="eggsz"><span class="hint">גודל הביצים'+(dayHasEggs(d)&&!(d&&d.esz)?' (רישום מלפני הבחירה)':'')+'</span><span class="szs">'
+    +['L','XL'].map(function(z){ return '<button class="tagbtn" data-act="esz" data-v="'+z+'" aria-pressed="'+(sz===z)+'">'+L(z)+'</button>'; }).join('')+'</span></div>';
   if(!eggs){
     var le=lastEggs(mealId,ui.date);
     if(le) h+='<button class="chip add wide" data-act="eggsame" data-meal="'+mealId+'">+ '+eggsDesc(le)+'</button>';
@@ -757,12 +775,12 @@ function coffeePanelHtml(d){
   return h+'</div>';
 }
 function mealHtml(m,d){
-  var o=(d&&d.m[m.id])||{}, ids=Object.keys(o), t=mealTot(o), panel=hasEggPanel(m.id,o), coffee=m.id==='morning';
+  var o=(d&&d.m[m.id])||{}, ids=Object.keys(o), t=mealTot(o,eggOf(d)), panel=hasEggPanel(m.id,o), coffee=m.id==='morning';
   if(coffee){ var cx=cupsTot(d); t={k:t.k+cx.k,p:t.p+cx.p,c:t.c+cx.c}; }
   var h='<section class="card"><div class="card-h"><h3>'+m.label+'</h3>'
     +(t.k>0||ids.length?'<span class="mt">'+L(num(t.k))+' קק״ל · '+L(fmtC(t.c))+' ג׳ פחמ׳</span>':'')+'</div>';
   if(coffee) h+=coffeePanelHtml(d);
-  if(panel) h+=eggPanelHtml(m.id,o);
+  if(panel) h+=eggPanelHtml(m.id,o,d);
   ids.forEach(function(id){ if(!(panel&&isEggOrFry(id))) h+=rowHtml(m.id,id,o[id]); });
   var usual=usualFor(m,ui.date).filter(function(u){ return !o[u[0]]&&!(panel&&isEggOrFry(u[0])); });
   if(usual.length) h+='<div class="chips">'+usual.map(function(u){
@@ -937,7 +955,7 @@ function weekData(ws){
       logged.push(date); sum.k+=tot.k; sum.p+=tot.p; sum.c+=tot.c; if(tot.c<=S.targets.c+0.05) okC++;
       if(!max||tot.c>max.c) max={date:date,c:tot.c};
       /* where the week's net carbs came from, per food */
-      MEALS.forEach(function(m){ var o=d.m[m.id]||{}; for(var id in o){ var c=itemTot(id,o[id]).c; if(c>0) src[id]=(src[id]||0)+c; } });
+      MEALS.forEach(function(m){ var o=d.m[m.id]||{}; for(var id in o){ var c=itemTot(id,o[id],eggOf(d)).c; if(c>0) src[id]=(src[id]||0)+c; } });
       var cc=cupsTot(d).c; if(cc>0) src.creamtbsp=(src.creamtbsp||0)+cc;
     }
   }
@@ -1283,6 +1301,7 @@ function onAct(el){
     case 'editprofile': ui.editProfile=true; ui.su=null; ui.suMsg=''; render(); window.scrollTo(0,0); return;
     case 'recalc': var cl=calcTargets(S.profile,lastWeight()); S.targets={k:cl.k,p:cl.p,c:S.targets.c}; ui.tMsg='היעדים עודכנו.'; save(); render(); return;
     case 'fooddel': if(S.custom[v]){ S.custom[v].h=true; save(); render(); } return;
+    case 'esz': S.eggSize=v==='L'?'L':'XL'; editDay(ui.date,function(d){ d.esz=S.eggSize; }); render(); return;
     case 'export': doExport(); return;
     case 'copybk': doCopy(); return;
     case 'imp-paste': stageImport(($('#imp-text')||{}).value||''); return;
