@@ -319,6 +319,10 @@ var FOODS={
   groundpargit:{label:'פרגית קצוצה',sub:'מנה (כ־150 גרם נא)',k:225,p:28.5,c:0,grp:'meat',step:0.5},
   entrecote:{label:'סטייק אנטריקוט',sub:'מנה (כ־200 גרם נא)',k:580,p:36,c:0,grp:'meat',step:0.5},
   sinta:{label:'סטייק סינטה',sub:'מנה (כ־200 גרם נא)',k:440,p:40,c:0,grp:'meat',step:0.5},
+  /* same per-gram estimates as index.html (raw as sold): vacío 2.2 kcal / 0.19 g protein, picanha with its fat cap 2.3 / 0.19, butcher's cut 1.9 / 0.19 */
+  vacio:{label:'ואסיו',sub:'מנה (כ־200 גרם נא)',k:440,p:38,c:0,grp:'meat',step:0.5},
+  picanha:{label:'פיקניה',sub:'מנה (כ־200 גרם נא, עם שכבת השומן)',k:460,p:38,c:0,grp:'meat',step:0.5},
+  butchercut:{label:'נתח קצבים',sub:'מנה (כ־200 גרם נא)',k:380,p:38,c:0,grp:'meat',step:0.5},
   sintabone:{label:'סינטה על העצם מיושנת (דריי אייג׳)',sub:'מנה (כ־250 גרם נא עם העצם)',k:640,p:40,c:0,grp:'meat',step:0.5},
   steakstrips:{label:'רצועות סטייק',sub:'100 גרם נא',k:200,p:21,c:0,grp:'meat',step:0.5},
   groundbeef:{label:'בקר טחון',sub:'מנה (כ־150 גרם נא, כ־20% שומן)',k:380,p:25.5,c:0,grp:'meat',step:0.5},
@@ -421,7 +425,11 @@ var FOODS={
      This fixed ¼-cup item is from before 2026-11-28; kept so days logged with it still add up. */
   coffee:{label:'קפה עם רבע כוס שמנת 38%',sub:'רבע כוס שמנת (כ־60 מ״ל), בלי סוכר',k:210,p:1.3,c:1.9,grp:'drink',hide:true},
   creamtbsp:{label:'שמנת מתוקה 38%',sub:'כף (15 מ״ל) – לקפה או מוקצפת לקינוח',k:53,p:0.3,c:0.5,grp:'drink'},
-  proteinscoop:{label:'אבקת חלבון',sub:'סקופ (כ־30 גרם)',k:110,p:24,c:1.5,grp:'drink'}
+  proteinscoop:{label:'אבקת חלבון',sub:'סקופ (כ־30 גרם)',k:110,p:24,c:1.5,grp:'drink'},
+  /* alcohol, same figures as index.html; wine is always dry */
+  whisky:{label:'וויסקי',sub:'מנה (30 מ״ל)',k:66,p:0,c:0,grp:'drink'},
+  redwine:{label:'יין אדום יבש',sub:'כוס (150 מ״ל)',k:125,p:0.1,c:3.8,grp:'drink',step:0.5},
+  whitewine:{label:'יין לבן יבש',sub:'כוס (150 מ״ל)',k:120,p:0.1,c:3.2,grp:'drink',step:0.5}
 };
 var GROUPS=[
   {id:'meat',label:'בשר ועוף'},
