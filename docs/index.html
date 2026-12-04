@@ -340,7 +340,7 @@ var TYPE_SHORT={rest:'מנוחה',A:'A עליון',B:'B תחתון',F:'בית'};
 var HABITS=[{id:'salt',label:'מי מלח בבוקר (0.5 ל׳)',l:'מ'},{id:'mag',label:'מגנזיום בערב (2 טבליות / 200 מ״ג)',l:'ג'},{id:'creatine',label:'קריאטין (5 גרם)',l:'ק',opt:true}];
 /* Nutrition estimates: kcal (k), protein grams (p) and net carbs in grams (c: carbs minus fiber and erythritol). */
 var N={
-  scoop:{k:110,p:24,c:1}, cream:{k:135,p:1,c:1.3}, egg:{k:72,p:6.3,c:0.4}, butter:{k:125,p:0,c:0}, snack:{k:210,p:3,c:1.5},
+  scoop:{k:110,p:24,c:1}, cream:{k:135,p:1,c:1.3}, creamTbsp:{k:53,p:0.3,c:0.5}, egg:{k:72,p:6.3,c:0.4}, butter:{k:125,p:0,c:0}, snack:{k:210,p:3,c:1.5},
   sides:[
     {id:'avocado',label:'חצי אבוקדו',k:160,p:2,c:1.8},
     {id:'salad',label:'מלפפון וחצי עגבנייה בשמן זית',k:110,p:1,c:4.5},
@@ -629,6 +629,7 @@ function norm(d){
     d.dinner.preset=null; d.dinner.grams=null;
   }
   if(d.esz!=='L'&&d.esz!=='XL') delete d.esz;
+  if(d.shake.cream!==true&&d.shake.cream!==false){ var cq=Number(d.shake.cream); d.shake.cream=cq>0&&cq<=8?cq:false; }
   if(!d.workout.ex||typeof d.workout.ex!=='object') d.workout.ex={};
   if(typeof d.notes!=='string') d.notes='';
   if(typeof d.t!=='number') d.t=0;
@@ -646,6 +647,7 @@ function normMeta(m){
   });
   m.custom=cu; regCustom(cu);
   if(m.eggSize!=='L'&&m.eggSize!=='XL') delete m.eggSize;
+  if(!(m.creamTbsp>=2&&m.creamTbsp<=4)) delete m.creamTbsp;
   return m;
 }
 function viewDay(date){ return days[date]?norm(days[date]):blankDay(); }
@@ -675,11 +677,14 @@ function foodTotals(f,it,E){
 }
 function addTo(r,x,n){ n=n==null?1:n; r.k+=x.k*n; r.p+=x.p*n; r.c+=(x.c||0)*n; }
 function addItems(o,r,E){ for(var id in o) addTo(r,foodTotals(FOODS[id],o[id],E)); }
+/* Sweet cream 38% in the shake: a number of tablespoons (2–4) since 2026-12-04; true on older days = the old "2–3 tablespoons" figure. */
+function creamOf(v){ var n=Number(v); return v===true||!(n>0)?N.cream:{k:n*N.creamTbsp.k,p:n*N.creamTbsp.p,c:n*N.creamTbsp.c}; }
+function creamPref(){ var n=Number(meta.creamTbsp); return n>=2&&n<=4?n:3; }
 function totals(d){
   var r={shake:{k:0,p:0,c:0},lunch:{k:0,p:0,c:0},dinner:{k:0,p:0,c:0},snack:{k:0,p:0,c:0}};
   var s=Number(d.shake.scoops)||0, E=eggOf(d);
   if(s) addTo(r.shake,N.scoop,s);
-  if(d.shake.cream) addTo(r.shake,N.cream);
+  if(d.shake.cream) addTo(r.shake,creamOf(d.shake.cream));
   var e=Number(d.lunch.eggs)||0;
   if(e) addTo(r.lunch,E||N.egg,e);
   addItems(d.lunch.items,r.lunch,E);
@@ -898,7 +903,9 @@ function mealCard(m,title,hint,body,d,t){
 function shakeHtml(d,t){
   var body='<div class="grp"><span class="lbl">אבקת חלבון (איזולט)</span><div class="chips">'
     +chip('scoops','1','1 סקופ',d.shake.scoops==1)+chip('scoops','1.5','1.5 סקופים',d.shake.scoops==1.5)+'</div></div>'
-    +'<div class="chips">'+chip('cream','1','שמנת מתוקה 38% (2–3 כפות)',d.shake.cream)+'</div>';
+    +'<div class="grp"><span class="lbl">שמנת מתוקה 38% – כפות (כ־53 קק״ל לכף)</span><div class="chips">'
+    +(d.shake.cream===true?chip('cream','old','2–3 כפות (רישום ישן)',true):'')
+    +[2,3,4].map(function(n){ return chip('cream',String(n),n+' כפות',Number(d.shake.cream)===n&&d.shake.cream!==true); }).join('')+'</div></div>';
   var hint='<bdi dir="ltr">~12:30</bdi>'+(d.type==='rest'?' · לא בתוכנית ביום מנוחה':'');
   return mealCard('shake','שייק אחרי אימון',hint,body,d,t);
 }
@@ -1656,8 +1663,12 @@ function onAct(el){
     case 'jump': var t=$('#sec-workout'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); return;
     case 'type': mutate(date,function(d){ d.type=d.type===v?null:v; }); break;
     case 'habit': mutate(date,function(d){ d.habits[v]=!d.habits[v]; }); break;
-    case 'scoops': mutate(date,function(d){ var n=Number(v), was=mealLogged(d,'shake'); if(d.shake.scoops==n) d.shake.scoops=null; else{ d.shake.scoops=n; if(!was) d.shake.cream=true; } stamp(d,'shake'); }); break;
-    case 'cream': mutate(date,function(d){ d.shake.cream=!d.shake.cream; stamp(d,'shake'); }); break;
+    case 'scoops': mutate(date,function(d){ var n=Number(v), was=mealLogged(d,'shake'); if(d.shake.scoops==n) d.shake.scoops=null; else{ d.shake.scoops=n; if(!was) d.shake.cream=creamPref(); } stamp(d,'shake'); }); break;
+    case 'cream':
+      if(v==='old'){ mutate(date,function(d){ d.shake.cream=false; stamp(d,'shake'); }); break; }
+      var cn=Number(v); if(!(cn>=2&&cn<=4)) return;
+      mutate(date,function(d){ d.shake.cream=d.shake.cream!==true&&Number(d.shake.cream)===cn?false:cn; stamp(d,'shake'); });
+      meta.creamTbsp=cn; touchMeta(); break;
     case 'eggs': mutate(date,function(d){ var n=Number(v); d.lunch.eggs=d.lunch.eggs==n?null:n; stamp(d,'lunch'); }); break;
     case 'eggq': mutate(date,function(d){ var n=Math.max(0,Math.min(12,(Number(d.lunch.eggs)||0)+Number(el.dataset.d))); d.lunch.eggs=n||null; stamp(d,'lunch'); }); break;
     case 'side': mutate(date,function(d){ d.lunch.side=d.lunch.side===v?null:v; stamp(d,'lunch'); }); break;
