@@ -166,6 +166,11 @@ textarea{width:100%;resize:vertical;text-align:start}
 .seg button{min-height:40px;padding:4px 12px;border:0;background:none;font-size:13px;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--raised);color:var(--yolk);font-weight:700}
 .last{font-size:12px;color:var(--muted)}
+.tip{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);line-height:1.5}
+.tip b,.warm b{color:var(--fg);font-weight:500}
+.tip .rest{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.warm{font-size:12px;line-height:1.5;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:6px 10px}
+.tbtn{min-height:32px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:none;font-size:12px;color:var(--yolk)}
 .sets{display:flex;flex-direction:column;gap:6px}
 .set,.set-head{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr) 44px;gap:6px;align-items:center}
 .set.one,.set-head.one{grid-template-columns:20px minmax(0,1fr) minmax(0,1.15fr) 44px}
@@ -512,11 +517,48 @@ var KIND_NOTE={
   plate:'סך הפלטות שהועמסו, בלי המזחלת',
   pin:'מספר הפין במכונה',
   time:'שניות לסט',
+  timew:'משקל הפלטה · שניות לסט',
   body:'משקל גוף'
 };
 var EX_BY_ID={};
 ['A','B','F'].forEach(function(k){ WORKOUTS[k].ex.forEach(function(e){ EX_BY_ID[e.id]=e; }); });
 EX_BY_ID.incline_bb=INCLINE.bb; EX_BY_ID.incline_db=INCLINE.db;
+
+/* ---------- program from 2026-12-06: his "כוח והיפרטרופיה (A/B)" document ----------
+   Every gym exercise is 3 straight sets; the first exercise of each day is in a heavy range after two warm-up sets.
+   Day A's third exercise alternates: incline press on the week's first A day, pec deck on the second.
+   Day B ends with a kneeling cable crunch, or a plank with a plate on the back.
+   Days before PLAN2 keep the older plan, so logged days and their set counts stay as they were.
+   rest = seconds for the exercise's rest button; start = opening weight, shown until the first session under this plan. */
+var PLAN2='2026-12-06';
+function p2(base,o){ var e={}, k; for(k in base) e[k]=base[k]; for(k in o) e[k]=o[k]; return e; }
+var EX2={
+  bench:p2(EX_BY_ID.bench,{sets:3,reps:'5–6',rest:180,restTxt:'2.5–3 דק׳',start:'52.5–55 ק״ג כולל המוט',tip:'שכמות משוכות לאחור וצמודות לספסל. כשנסגר 3 × 6 – עולים 2.5 ק״ג.',warm:'סיבובי מפרקים לידיים ולכתפיים (30 שנ׳) · מוט ריק × 10, מנוחה 45 שנ׳ · 40 ק״ג × 4 חדות, מנוחה 90–120 שנ׳ – ואז סט העבודה הראשון.'}),
+  lat:p2(EX_BY_ID.lat,{sets:3,reps:'6–8',rest:120,restTxt:'2 דק׳',start:'57.5 lb',tip:'משיכה לחזה העליון תוך הורדת שכמות, בלי להישען אחורה בתנופה.'}),
+  incline_bb:p2(INCLINE.bb,{sets:3,reps:'8–10',rest:90,restTxt:'90 שנ׳',start:'40–42.5 ק״ג במוט',tip:'שיפוע 30°. במשקולות יד הזווית נוחה יותר לכתף.',slot:'a3'}),
+  incline_db:p2(INCLINE.db,{sets:3,reps:'8–10',rest:90,restTxt:'90 שנ׳',start:'16–18 ק״ג למשקולת',tip:'שיפוע 30°. זווית בטוחה ונוחה יותר לכתף.',slot:'a3'}),
+  pecdeck:p2(EX_BY_ID.pecdeck,{from:null,sets:3,reps:'12–15',rest:90,restTxt:'90 שנ׳',start:'50 lb',tip:'להישאר על 50 עד 3 × 15 נקיים, ורק אז לעלות.',slot:'a3'}),
+  row:p2(EX_BY_ID.row,{sets:3,reps:'8–10',rest:90,restTxt:'90 שנ׳',start:'52.5–55 lb',tip:'גב זקוף, כיווץ שכמות חצי שנייה בסוף המשיכה ושחרור מבוקר.'}),
+  lateral:p2(EX_BY_ID.lateral,{sets:3,reps:'12–15',rest:75,restTxt:'75 שנ׳',start:'10 ק״ג לכל יד',tip:'מרפק כפוף מעט, עד גובה הכתף בלבד, בלי נדנוד הגוף. רק בלי כאב בכתף.'}),
+  facepull:p2(EX_BY_ID.facepull,{from:null,sets:3,reps:'12–15',rest:75,restTxt:'75 שנ׳',start:'22.5 lb',tip:'משיכה לכיוון המצח תוך פתיחת החבל וסיבוב חיצוני של הכתפיים.'}),
+  preacher:p2(EX_BY_ID.preacher,{sets:3,reps:'8–10',rest:20,restTxt:'15–20 שנ׳ מעבר לפשיטת המרפקים',start:'20–22.5 ק״ג',tip:'סופר־סט עם פשיטת המרפקים. ירידה נשלטת של 2 שניות, בלי לנעול את המרפק בתחתית.'}),
+  pushdown:p2(EX_BY_ID.pushdown,{sets:3,reps:'10–12',rest:90,restTxt:'90 שנ׳ בסוף הסבב',start:'22.5 lb',tip:'מיד אחרי הפריצ׳ר. מרפקים צמודים לגוף, פתיחה מלאה של קצוות החבל למטה.'}),
+  legpress:p2(EX_BY_ID.legpress,{sets:3,reps:'6–8',rest:150,restTxt:'2.5 דק׳',start:'85 ק״ג פלטות',tip:'גב תחתון וישבן צמודים למשענת. כשנסגר 3 × 8 – עולים 5–10 ק״ג.',warm:'40 ק״ג פלטות × 8, מנוחה 45 שנ׳ · 65 ק״ג × 4, מנוחה 90–120 שנ׳ – ואז סט העבודה הראשון.'}),
+  calf:p2(EX_BY_ID.calf,{sets:3,reps:'12–15',rest:75,restTxt:'60–75 שנ׳',start:'75 ק״ג פלטות',tip:'רק אחרי שסיימת את כל הלג פרס. שנייה מתיחה למטה ושנייה כיווץ חזק למעלה, בלי הקפצות.'}),
+  rdl:p2(EX_BY_ID.rdl,{sets:3,reps:'8–10',rest:120,restTxt:'2 דק׳',start:'18–20 ק״ג לכל יד',tip:'אגן לאחור בגב ישר, ברכיים כפופות קלות וקבועות, עלייה מכיווץ הישבן.'}),
+  legext:p2(EX_BY_ID.legext,{sets:3,reps:'10–12',rest:90,restTxt:'90 שנ׳',start:'47.5 lb',tip:'עצירה קלה ביישור למעלה וירידה מבוקרת של 2 שניות.'}),
+  legcurl:p2(EX_BY_ID.legcurl,{sets:3,reps:'10–12',rest:90,restTxt:'90 שנ׳',start:'47.5–50 lb',tip:'ירכיים צמודות לכרית, בלי תנופה מהגב התחתון.'}),
+  cablecrunch:{id:'cablecrunch',he:'כפיפות בטן בכבל בעמידת ברכיים',en:'Kneeling Cable Crunch',sets:3,reps:'10–12',kind:'pin',ytq:'kneeling cable crunch',rest:75,restTxt:'60–75 שנ׳',tip:'לגלגל את הצלעות לכיוון האגן (עיגול הגב), לא רק להתכופף מהמותן.',slot:'core'},
+  plankw:{id:'plankw',he:'פלאנק עם פלטה על הגב',en:'Weighted Plank',sets:3,reps:'60 שנ׳',kind:'timew',ytq:'weighted plank plate on back',rest:75,restTxt:'60–75 שנ׳',start:'פלטה של 5–10 ק״ג',tip:'רושמים את משקל הפלטה ואת השניות.',slot:'core'}
+};
+EX_BY_ID.cablecrunch=EX2.cablecrunch; EX_BY_ID.plankw=EX2.plankw;
+var WORKOUTS2={
+  A:{title:'אימון A – פלג גוף עליון (כוח והיפרטרופיה) · כ־55 דק׳',ex:['bench','lat','*a3','row','lateral','facepull','preacher','pushdown']},
+  B:{title:'אימון B – פלג גוף תחתון וליבה · כ־48 דק׳',ex:['legpress','calf','rdl','legext','legcurl','*core']}
+};
+/* The definition of an exercise on a date: the program's targets from PLAN2, the older plan before it. */
+function exDef(id,date){ return (date&&date>=PLAN2&&EX2[id])||EX_BY_ID[id]; }
+function isTimeEx(ex){ return ex.kind==='time'||ex.kind==='timew'; }
 var BASE_KG=82.0;
 var MAX_SETS=8;
 
@@ -669,8 +711,22 @@ var INCLINE_OPT='2026-11-25';
 function inclineOn(d,date){
   return d.workout.incline==='bb'||d.workout.incline==='db'||!date||date<INCLINE_OPT||exDone(d,'incline_bb')||exDone(d,'incline_db');
 }
+/* Day A's third exercise under PLAN2: what was chosen or logged that day, otherwise incline on the week's first A day. */
+function aSlot(d,date){
+  var v=d.workout.a3; if(v==='incline'||v==='pecdeck') return v;
+  if(exDone(d,'pecdeck')) return 'pecdeck';
+  if(exDone(d,'incline_bb')||exDone(d,'incline_db')) return 'incline';
+  for(var k=weekStart(date);k<date;k=addDays(k,1)){ if(days[k]&&days[k].type==='A') return 'pecdeck'; }
+  return 'incline';
+}
+function coreSlot(d){ var v=d.workout.core; if(v==='crunch'||v==='plank') return v; return exDone(d,'plankw')&&!exDone(d,'cablecrunch')?'plank':'crunch'; }
 /* An exercise added to the plan later (from) is not expected on earlier days unless it was logged there. */
 function exList(d,date){
+  if(date&&date>=PLAN2&&WORKOUTS2[d.type]) return WORKOUTS2[d.type].ex.map(function(id){
+    if(id==='*a3') return aSlot(d,date)==='pecdeck'?EX2.pecdeck:EX2[inclineVar(d)==='db'?'incline_db':'incline_bb'];
+    if(id==='*core') return coreSlot(d)==='plank'?EX2.plankw:EX2.cablecrunch;
+    return EX2[id];
+  });
   var w=WORKOUTS[d.type]; if(!w) return [];
   var out=[];
   w.ex.forEach(function(e){
@@ -919,11 +975,25 @@ function notesHtml(d){
 }
 function exHtml(ex,d,date){
   var unit=exUnit(ex,d), bar=exBar(ex,d), rec=d.workout.ex[ex.id], last=lastSession(ex.id,date), w=needsW(ex);
+  var demo=ex.yt?YT+ex.yt:'https://www.youtube.com/results?search_query='+encodeURIComponent(ex.ytq||ex.en||ex.he);
   var h='<article class="ex" id="ex-'+ex.id+'"><div class="ex-h"><h4>'+ex.he+(ex.en?'<span class="en" dir="ltr">'+ex.en+'</span>':'')+'</h4>'
-    +'<a class="demo" href="'+YT+ex.yt+'" target="_blank" rel="noopener noreferrer">▶ הדגמה</a></div>';
+    +'<a class="demo" href="'+demo+'" target="_blank" rel="noopener noreferrer">▶ הדגמה</a></div>';
   var rm=/^([0-9–]+)(.*)$/.exec(ex.reps)||[null,ex.reps,''];
   h+='<div class="ex-m"><span class="target"><bdi dir="ltr">'+ex.sets+' × '+rm[1]+'</bdi>'+rm[2]+'</span><span>'+KIND_NOTE[ex.kind]+'</span></div>';
+  if(ex.warm) h+='<div class="warm"><b>חימום לפני – לא נרשם כסט:</b> '+ex.warm+'</div>';
+  if(ex.restTxt||ex.tip) h+='<div class="tip">'+(ex.restTxt?'<span class="rest"><b>מנוחה:</b> '+ex.restTxt
+    +(ex.rest?' <button class="tbtn" data-act="timer" data-v="'+ex.rest+'" aria-label="טיימר מנוחה '+ex.rest+' שניות">⏱ <bdi dir="ltr">'+clock(ex.rest)+'</bdi></button>':'')+'</span>':'')
+    +(ex.tip?'<span>'+ex.tip+'</span>':'')+'</div>';
+  if(ex.start&&!(last&&last.date>=PLAN2)) h+='<div class="tip"><span><b>משקל פתיחה:</b> '+ex.start+'</span></div>';
   var ctl='';
+  if(ex.slot==='a3'){
+    var a3=aSlot(d,date);
+    ctl+='<div class="seg" role="group" aria-label="התרגיל השלישי"><button data-act="slot" data-k="a3" data-v="incline" aria-pressed="'+(a3==='incline')+'">שיפוע</button><button data-act="slot" data-k="a3" data-v="pecdeck" aria-pressed="'+(a3==='pecdeck')+'">פרפר</button></div>';
+  }
+  if(ex.slot==='core'){
+    var cs=coreSlot(d);
+    ctl+='<div class="seg" role="group" aria-label="תרגיל הבטן"><button data-act="slot" data-k="core" data-v="crunch" aria-pressed="'+(cs==='crunch')+'">כבל</button><button data-act="slot" data-k="core" data-v="plank" aria-pressed="'+(cs==='plank')+'">פלאנק עם פלטה</button></div>';
+  }
   if(ex.incline){
     var v=inclineVar(d);
     ctl+='<div class="seg" role="group" aria-label="סוג הציוד"><button data-act="incline-var" data-v="bb" aria-pressed="'+(v==='bb')+'">מוט</button><button data-act="incline-var" data-v="db" aria-pressed="'+(v==='db')+'">משקולות יד</button></div>';
@@ -938,31 +1008,31 @@ function exHtml(ex,d,date){
   if(last){
     var lu=last.u||defUnit(ex);
     var parts=last.sets.filter(setLogged).map(function(s){ return (w&&s.w!==''&&s.w!=null?esc(s.w)+'×':'')+esc(s.r); }).join(' · ');
-    h+='<div class="last">פעם קודמת (<bdi dir="ltr">'+dm(last.date)+'</bdi>): <bdi dir="ltr">'+parts+'</bdi>'+(w?' '+uLabel(lu):ex.kind==='time'?' שנ׳':'')+'</div>';
+    h+='<div class="last">פעם קודמת (<bdi dir="ltr">'+dm(last.date)+'</bdi>): <bdi dir="ltr">'+parts+'</bdi>'+(w?' '+uLabel(lu):isTimeEx(ex)?' שנ׳':'')+'</div>';
   }
   var one=w?'':' one';
-  h+='<div class="sets"><div class="set-head'+one+'"><span>#</span>'+(w?'<span>משקל ('+uLabel(unit)+')</span>':'')+'<span>'+(ex.kind==='time'?'שניות':'חזרות')+'</span><span></span><span></span></div>';
+  h+='<div class="sets"><div class="set-head'+one+'"><span>#</span>'+(w?'<span>משקל ('+uLabel(unit)+')</span>':'')+'<span>'+(isTimeEx(ex)?'שניות':'חזרות')+'</span><span></span><span></span></div>';
   var rows=rowsFor(ex,rec);
   for(var i=0;i<rows;i++){
     var s=(rec&&rec.sets&&rec.sets[i])||{w:'',r:''}, ph=placeholders(ex,unit,last,i);
     var hint=w?hintHtml(ex,unit,bar,s.w,ph.w):{html:'',ph:false};
     h+='<div class="set'+one+'"><span class="n">'+(i+1)+'</span>'
       +(w?'<input type="number" id="w-'+ex.id+'-'+i+'" data-in="set" data-ex="'+ex.id+'" data-i="'+i+'" data-f="w" inputmode="decimal" step="0.5" min="0" value="'+esc(s.w)+'" placeholder="'+esc(ph.w||'0')+'" aria-label="משקל, סט '+(i+1)+'">':'')
-      +'<input type="number" id="r-'+ex.id+'-'+i+'" data-in="set" data-ex="'+ex.id+'" data-i="'+i+'" data-f="r" inputmode="numeric" step="1" min="0" value="'+esc(s.r)+'" placeholder="'+esc(ph.r||'0')+'" aria-label="'+(ex.kind==='time'?'שניות':'חזרות')+', סט '+(i+1)+'">'
+      +'<input type="number" id="r-'+ex.id+'-'+i+'" data-in="set" data-ex="'+ex.id+'" data-i="'+i+'" data-f="r" inputmode="numeric" step="1" min="0" value="'+esc(s.r)+'" placeholder="'+esc(ph.r||'0')+'" aria-label="'+(isTimeEx(ex)?'שניות':'חזרות')+', סט '+(i+1)+'">'
       +'<span class="hb'+(hint.ph?' ph':'')+'" id="h-'+ex.id+'-'+i+'">'+hint.html+'</span>'
       +'<button class="ok" id="ok-'+ex.id+'-'+i+'" data-act="setok" data-ex="'+ex.id+'" data-i="'+i+'" aria-pressed="'+setLogged(s)+'" aria-label="סימון סט '+(i+1)+' כבוצע">'+CHECK+'</button></div>';
   }
   h+='</div><div class="set-more">'
     +(rows<MAX_SETS?'<button class="ghost" data-act="set-add" data-ex="'+ex.id+'">+ סט נוסף</button>':'')
     +(rows>ex.sets?'<button class="ghost" data-act="set-del" data-ex="'+ex.id+'">הסרת סט <bdi dir="ltr">'+rows+'</bdi></button>':'')
-    +(ex.incline&&date>=INCLINE_OPT&&!exDone(d,'incline_bb')&&!exDone(d,'incline_db')?'<button class="ghost" data-act="incline-remove">הסרת התרגיל מהיום</button>':'')+'</div>';
+    +(ex.incline&&date>=INCLINE_OPT&&date<PLAN2&&!exDone(d,'incline_bb')&&!exDone(d,'incline_db')?'<button class="ghost" data-act="incline-remove">הסרת התרגיל מהיום</button>':'')+'</div>';
   return h+'</article>';
 }
 function workoutHtml(d,date){
   var h='<h2 class="sec-h" id="sec-workout">מעקב אימון</h2>';
   if(!d.type) return h+'<section class="card"><span class="hint">בחירת סוג היום פותחת את רשימת התרגילים.</span>'+typeChips(d)+'</section>';
   if(d.type==='rest') return h+'<section class="card"><span class="hint">יום מנוחה – אין אימון היום.</span></section>';
-  var w=WORKOUTS[d.type];
+  var w=(date>=PLAN2&&WORKOUTS2[d.type])||WORKOUTS[d.type];
   h+='<div class="timer" id="timer" role="group" aria-label="טיימר מנוחה"><span class="timer-n" id="timer-n" dir="ltr">0:00</span>'
     +'<button data-act="timer" data-v="60">60 שנ׳</button><button data-act="timer" data-v="90">90 שנ׳</button><button data-act="timer" data-v="120">120 שנ׳</button>'
     +'<button data-act="timer-stop" aria-label="עצירת הטיימר"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>'
@@ -971,7 +1041,7 @@ function workoutHtml(d,date){
   var list=exList(d,date), inc=list.some(function(ex){ return ex.incline; });
   list.forEach(function(ex){
     h+=exHtml(ex,d,date);
-    if(ex.id==='pecdeck'&&!inc) h+='<button class="add-ex" data-act="incline-add">+ הוספת בנצ׳ פרס בשיפוע חיובי</button>';
+    if(ex.id==='pecdeck'&&!inc&&date<PLAN2) h+='<button class="add-ex" data-act="incline-add">+ הוספת בנצ׳ פרס בשיפוע חיובי</button>';
   });
   return h;
 }
@@ -1186,10 +1256,14 @@ function exHistory(exId,upto,n){
 }
 function topRep(ex){ var m=String(ex.reps).match(/\d+/g); return m?Math.max.apply(null,m.map(Number)):null; }
 function wIn(st,u){ return trim(st.u===u?st.raw:(u==='lb'?Math.round(st.top*2.20462):Math.round(st.top*2)/2)); }
-function repWord(ex){ return ex.kind==='time'?'שניות':'חזרות'; }
+function repWord(ex){ return isTimeEx(ex)?'שניות':'חזרות'; }
 function exProgress(ws){
   var we=addDays(ws,6), out={rows:[],up:0,cmp:0,ready:[],stalled:[],fresh:0}, order=[];
-  ['A','B','F'].forEach(function(k){ WORKOUTS[k].ex.forEach(function(e){ order.push(e); if(e.id==='pecdeck'){ order.push(INCLINE.bb); order.push(INCLINE.db); } }); });
+  if(ws>=PLAN2){
+    ['bench','lat','incline_bb','incline_db','pecdeck','row','lateral','facepull','preacher','pushdown','legpress','calf','rdl','legext','legcurl','cablecrunch','plankw'].forEach(function(id){ order.push(EX2[id]); });
+    WORKOUTS.F.ex.forEach(function(e){ order.push(e); });
+  }
+  else ['A','B','F'].forEach(function(k){ WORKOUTS[k].ex.forEach(function(e){ order.push(e); if(e.id==='pecdeck'){ order.push(INCLINE.bb); order.push(INCLINE.db); } }); });
   order.forEach(function(ex){
     var hist=exHistory(ex.id,we,4), cur=hist[0];
     if(!cur||cur.date<ws) return;
@@ -1587,20 +1661,26 @@ function onAct(el){
     case 'now': mutate(date,function(d){ d[el.dataset.meal].time=nowHM(); }); break;
     case 'time-clear': mutate(date,function(d){ d[el.dataset.meal].time=''; }); break;
     case 'unit':
-      ex=EX_BY_ID[el.dataset.ex]; if(!ex) return;
+      ex=exDef(el.dataset.ex,date); if(!ex) return;
       setExPref(ex.id,'u',v==='lb'?'lb':'kg');
       if(days[date]&&viewDay(date).workout.ex[ex.id]) mutate(date,function(d){ d.workout.ex[ex.id].u=v==='lb'?'lb':'kg'; });
       break;
     case 'bar':
-      ex=EX_BY_ID[el.dataset.ex]; if(!ex) return;
+      ex=exDef(el.dataset.ex,date); if(!ex) return;
       setExPref(ex.id,'bar',Number(v)===15?15:20);
       if(days[date]&&viewDay(date).workout.ex[ex.id]) mutate(date,function(d){ d.workout.ex[ex.id].bar=Number(v)===15?15:20; });
       break;
     case 'incline-add': mutate(date,function(d){ d.workout.incline=(meta.ex.incline&&meta.ex.incline.variant)==='db'?'db':'bb'; }); break;
     case 'incline-remove': mutate(date,function(d){ d.workout.incline=false; }); break;
     case 'incline-var': setExPref('incline','variant',v==='db'?'db':'bb'); mutate(date,function(d){ d.workout.incline=v==='db'?'db':'bb'; }); break;
+    case 'slot':
+      var sk=el.dataset.k;
+      if(sk==='a3'&&(v==='incline'||v==='pecdeck')) mutate(date,function(d){ d.workout.a3=v; });
+      else if(sk==='core'&&(v==='crunch'||v==='plank')) mutate(date,function(d){ d.workout.core=v; });
+      else return;
+      break;
     case 'setok':
-      ex=EX_BY_ID[el.dataset.ex]; i=Number(el.dataset.i); if(!ex||!(i>=0&&i<MAX_SETS)) return;
+      ex=exDef(el.dataset.ex,date); i=Number(el.dataset.i); if(!ex||!(i>=0&&i<MAX_SETS)) return;
       var dv=viewDay(date), cur=(dv.workout.ex[ex.id]&&dv.workout.ex[ex.id].sets&&dv.workout.ex[ex.id].sets[i])||{w:'',r:''};
       if(setLogged(cur)) return;
       var ph=placeholders(ex,exUnit(ex,dv),lastSession(ex.id,date),i), w=needsW(ex);
@@ -1612,11 +1692,11 @@ function onAct(el){
       mutate(date,function(d){ var r=ensureRec(d,ex,i+1); if(w) r.sets[i].w=String(wv); r.sets[i].r=String(ph.r); });
       break;
     case 'set-add':
-      ex=EX_BY_ID[el.dataset.ex]; if(!ex) return;
+      ex=exDef(el.dataset.ex,date); if(!ex) return;
       mutate(date,function(d){ var r=ensureRec(d,ex); if(r.sets.length<MAX_SETS) r.sets.push({w:'',r:''}); });
       break;
     case 'set-del':
-      ex=EX_BY_ID[el.dataset.ex]; if(!ex) return;
+      ex=exDef(el.dataset.ex,date); if(!ex) return;
       mutate(date,function(d){ var r=ensureRec(d,ex); if(r.sets.length>ex.sets) r.sets.pop(); });
       break;
     case 'timer': startTimer(Number(v)); return;
@@ -1678,7 +1758,7 @@ function onInput(el){
   }
   else if(kind==='notes'){ mutate(date,function(d){ d.notes=String(el.value).slice(0,600); }); updateSummary(); }
   else if(kind==='set'){
-    var ex=EX_BY_ID[el.dataset.ex], i=Number(el.dataset.i), f=el.dataset.f==='w'?'w':'r'; if(!ex||!(i>=0&&i<MAX_SETS)) return;
+    var ex=exDef(el.dataset.ex,date), i=Number(el.dataset.i), f=el.dataset.f==='w'?'w':'r'; if(!ex||!(i>=0&&i<MAX_SETS)) return;
     mutate(date,function(d){ var r=ensureRec(d,ex,i+1); r.sets[i][f]=String(el.value).slice(0,8); });
     paintSet(ex,i); updateSummary();
   }
