@@ -390,6 +390,8 @@ var FOODS={
   /* Bundled bowl from 2026-11-29, replaced the same day by its parts (lettuce, cucumber, oil, salt); kept so a logged day adds up. */
   lettucesalad:{label:'סלט חסה ומלפפונים',sub:'קערה – כ־2 כוסות חסה ו־2 מלפפונים, מלח וכף שמן זית (השמן כבר בפנים)',k:160,p:2,c:6.5,grp:'veg',step:0.5,hide:true},
   lettuce:{label:'חסה',sub:'כוס קצוצה (כ־50 גרם)',k:8,p:0.6,c:0.6,grp:'veg',step:0.5},
+  /* Pickled cucumber in brine (USDA dill pickle per 100 g: 12 kcal, 0.5 g protein, 2.4 g carbs of which 1.0 g fibre); one ≈ 50 g. */
+  pickle:{label:'מלפפון חמוץ',sub:'מלפפון אחד (כ־50 גרם) · במלח או בחומץ, בלי סוכר',k:6,p:0.2,c:0.7,grp:'veg'},
   cucumber:{label:'מלפפון',sub:'יחידה (כ־100 גרם)',k:15,p:0.7,c:3,grp:'veg',step:0.5},
   tomato:{label:'עגבנייה',sub:'בינונית (כ־120 גרם)',k:22,p:1.1,c:3.3,grp:'veg',step:0.5},
   avocado:{label:'אבוקדו',sub:'חצי אבוקדו',k:160,p:2,c:1.8,grp:'veg',step:0.5},
@@ -446,12 +448,13 @@ var GROUPS=[
   {id:'mine',label:'שלי'}
 ];
 /* usual = starting one-tap chips [food id, quantity of the first tap], used until the person's own habits show up.
+   always = chips the meal shows every day, on top of the learned ones.
    grp = the food group the picker opens on. */
 var MEALS=[
   {id:'morning',label:'בוקר',grp:'drink',usual:[]},
-  {id:'lunch',label:'צהריים',grp:'egg',usual:[['egg',3],['cornedbeef',2],['asadoslice',3]]},
+  {id:'lunch',label:'צהריים',grp:'egg',usual:[['egg',3],['cornedbeef',2],['asadoslice',3]],always:[['pickle',1]]},
   {id:'snack',label:'ביניים',grp:'nut',usual:[['pecan',10],['brazil',2],['goatgouda',1]]},
-  {id:'dinner',label:'ערב',grp:'meat',usual:[['burger',1],['pargit',2],['entrecote',1],['sinta',1],['cauli',1],['oil',1]]},
+  {id:'dinner',label:'ערב',grp:'meat',usual:[['burger',1],['pargit',2],['entrecote',1],['sinta',1],['cauli',1],['oil',1]],always:[['pickle',1]]},
   {id:'dessert',label:'קינוח',grp:'sweet',usual:[['brownie',1],['icecream',4],['darkchoc',2]]}
 ];
 var MEAL_LABEL={}; MEALS.forEach(function(m){ MEAL_LABEL[m.id]=m.label; });
@@ -599,6 +602,8 @@ function usualFor(m,date){
     .sort(function(a,b){ return st[b].n-st[a].n||st[b].last-st[a].last; })
     .slice(0,6).map(function(id){ return [id,st[id].q]; });
   if(out.length<3) m.usual.forEach(function(u){ if(out.length<6&&!out.some(function(x){ return x[0]===u[0]; })) out.push(u); });
+  /* always = buttons a meal shows whatever was eaten lately (his request: pickles at lunch and dinner) */
+  (m.always||[]).forEach(function(u){ if(!out.some(function(x){ return x[0]===u[0]; })) out.push(u); });
   return out;
 }
 
