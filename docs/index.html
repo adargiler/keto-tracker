@@ -444,6 +444,10 @@ var FOODS={
   garlic:{label:'שום (שן)',k:5,p:0.2,c:1},
   onion:{label:'בצל',k:16,p:0.5,c:3},
   jalapeno:{label:'חלפיניו',k:5,p:0,c:0.5},
+  /* Hot chili peppers, raw, per 100 g: green 40 kcal / 2.0 g protein / 8.0 g net carbs, red 40 / 1.9 / 7.3.
+     Unit = one pepper sliced, about 15 g; half steps. */
+  chiligreen:{label:'פלפל חריף ירוק – פרוס (פלפל אחד)',k:6,p:0.3,c:1.2,step:0.5},
+  chilired:{label:'פלפל חריף אדום – פרוס (פלפל אחד)',k:6,p:0.3,c:1.1,step:0.5},
   butter:{label:'חמאה (כף)',k:108,p:0,c:0},
   oliveoil:{label:'שמן זית (כף)',k:120,p:0,c:0},
   tallow:{label:'שומן בקר (כף)',k:115,p:0,c:0},
@@ -466,7 +470,8 @@ var FAT_IDS=FATS.concat(['butter','eggbutter']);
 var LUNCH_GROUPS=[
   {label:function(d){ return 'שומן לטיגון'+(Number(d.lunch.eggs)>0&&!FAT_IDS.some(function(id){ return d.lunch.items[id]; })?' – <span class="todo">עוד לא נבחר</span>':''); },ids:FATS},
   {label:'מהמעדנייה – נקניקים וגבינות, לפי פרוסות',ids:['roastbeef','cornedbeef','asadoslice','goatgouda','manchego','agedcheddar','hardcheese']},
-  {label:'תוספת חלבון – רק כשמתחשק',ids:['steakstrips','bacon','pulledasado','buche','tuna']}
+  {label:'תוספת חלבון – רק כשמתחשק',ids:['steakstrips','bacon','pulledasado','buche','tuna']},
+  {label:'פלפל חריף – פרוס',ids:['chiligreen','chilired']}
 ];
 var DINNER_GROUPS=[
   {label:'נתחים על הגריל והמבורגרים',ids:['entrecote','sinta','vacio','picanha','butchercut','sintabone','burger','lambchop','asado','asadobites']},
@@ -478,7 +483,7 @@ var DINNER_GROUPS=[
   {label:'ירקות בתנור ובמנגל – את שמן הזית מוסיפים בכפות',ids:['cauliroast','eggplantroast','eggplantgrill','oliveoil']},
   {label:'גבינות – לפי פרוסות',ids:['goatgouda','manchego','agedcheddar','cheddar','buche','hardcheese','parmesan']},
   {label:'סלט – בונים מהחלקים, שמן ומלח בתוספות',ids:['lettuce','cucumber','tomatohalf']},
-  {label:'תוספות – שמן, מלח, טחינה, פטריות ורטבים',ids:['oliveoil','oliveoiltsp','saltpinch','tahiniready','tahiniraw','avocado','mushrooms','kapaosauce','friedegg','garlic','onion','jalapeno','tallow','butter20','bacon']},
+  {label:'תוספות – שמן, מלח, טחינה, פטריות ורטבים',ids:['oliveoil','oliveoiltsp','saltpinch','tahiniready','tahiniraw','avocado','mushrooms','kapaosauce','friedegg','garlic','onion','chiligreen','chilired','jalapeno','tallow','butter20','bacon']},
   {label:'שתייה – וויסקי ויין (היין תמיד יבש)',ids:['whisky','redwine','whitewine']}
 ];
 /* Entries saved before items had quantities. */
