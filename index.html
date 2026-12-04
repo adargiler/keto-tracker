@@ -366,6 +366,8 @@ var FOODS={
   /* Roast beef: real cooked beef sliced thin at the deli. Sliced roast beef is listed at ≈125 kcal / 25 g protein per 100 g;
      a little more fat allowed for the deli kind: 130 kcal / 25 g, ~0.5 g carbs from the seasoning. */
   roastbeef:{label:'רוסטביף – פרוסות',g:15,kg:1.3,pg:0.25,cg:0.005,cnt:true,note:'הכמות = מספר הפרוסות · בשר אמיתי פרוס דק'},
+  /* The same roast beef eaten hot at dinner; any fat for warming it is logged from the add-ons. */
+  roastbeefhot:{label:'רוסטביף – פרוסות חמות',g:15,kg:1.3,pg:0.25,cg:0.005,cnt:true,note:'הכמות = מספר הפרוסות · אפשר להקליד מספר · שומן לחימום מוסיפים בתוספות'},
   schnitzpargit:{label:'שניצל פרגית',g:300,kg:1.5,pg:0.19,cg:0,note:'משקל נא'},
   schnitzbreast:{label:'שניצל חזה עוף דק',g:300,kg:1.2,pg:0.225,cg:0,note:'משקל נא'},
   schnitzfillet:{label:'שניצל פילה עוף',g:300,kg:1.2,pg:0.225,cg:0,note:'משקל נא'},
@@ -452,6 +454,7 @@ var LUNCH_GROUPS=[
 ];
 var DINNER_GROUPS=[
   {label:'נתחים על הגריל והמבורגרים',ids:['entrecote','sinta','vacio','picanha','butchercut','sintabone','burger','lambchop','asado','asadobites']},
+  {label:'רוסטביף – פרוסות חמות',ids:['roastbeefhot']},
   {label:'שווארמה מהדוכן – 300 גרם מוכן, וטחינה בכפות',ids:['shawveal','shawlamb','shawveallamb','shawturkeyveal','shawturkeylamb','tahiniready']},
   {label:'מהתנור בבית – לפי מנות (אפשר חצי)',ids:['moussaka']},
   {label:'קצוץ ומוקפצים – בוחרים בסיס ומוסיפים תוספות',ids:['groundbeef','pargitoil','seafoodbutter']},
