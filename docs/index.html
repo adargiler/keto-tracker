@@ -379,6 +379,9 @@ var FOODS={
      Estimates: brisket corned beef ≈ 160 kcal / 20 g protein per 100 g; the asado is heavily marbled ≈ 250 kcal / 18 g protein. */
   cornedbeef:{label:'קורנדביף – פרוסות',g:20,kg:1.6,pg:0.2,cg:0.01,cnt:true,note:'הכמות = מספר הפרוסות · נקניק קר, מחממים במחבת של הביצים'},
   asadoslice:{label:'אסאדו על הפלנצ׳ה – פרוסות',g:10,kg:2.5,pg:0.18,cg:0.01,cnt:true,note:'הכמות = מספר הפרוסות · נקניק קר, מחממים במחבת של הביצים'},
+  /* Roast beef: real cooked beef sliced thin at the deli. Sliced roast beef is listed at ≈125 kcal / 25 g protein per 100 g;
+     a little more fat allowed for the deli kind: 130 kcal / 25 g, ~0.5 g carbs from the seasoning. */
+  roastbeef:{label:'רוסטביף – פרוסות',g:15,kg:1.3,pg:0.25,cg:0.005,cnt:true,note:'הכמות = מספר הפרוסות · בשר אמיתי פרוס דק'},
   schnitzpargit:{label:'שניצל פרגית',g:300,kg:1.5,pg:0.19,cg:0,note:'משקל נא'},
   schnitzbreast:{label:'שניצל חזה עוף דק',g:300,kg:1.2,pg:0.225,cg:0,note:'משקל נא'},
   schnitzfillet:{label:'שניצל פילה עוף',g:300,kg:1.2,pg:0.225,cg:0,note:'משקל נא'},
@@ -460,7 +463,7 @@ var FATS=['tallow','oliveoil','butter20'];
 var FAT_IDS=FATS.concat(['butter','eggbutter']);
 var LUNCH_GROUPS=[
   {label:function(d){ return 'שומן לטיגון'+(Number(d.lunch.eggs)>0&&!FAT_IDS.some(function(id){ return d.lunch.items[id]; })?' – <span class="todo">עוד לא נבחר</span>':''); },ids:FATS},
-  {label:'מהמעדנייה – נקניקים וגבינות, לפי פרוסות',ids:['cornedbeef','asadoslice','goatgouda','manchego','agedcheddar','hardcheese']},
+  {label:'מהמעדנייה – נקניקים וגבינות, לפי פרוסות',ids:['roastbeef','cornedbeef','asadoslice','goatgouda','manchego','agedcheddar','hardcheese']},
   {label:'תוספת חלבון – רק כשמתחשק',ids:['steakstrips','bacon','pulledasado','buche','tuna']}
 ];
 var DINNER_GROUPS=[
