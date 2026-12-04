@@ -144,7 +144,9 @@ bdi,[dir="ltr"]{unicode-bidi:isolate}
 .chip.wide{width:100%;border-radius:14px;text-align:start}
 .chip.last:not([aria-pressed="true"]){border-style:dashed;border-color:var(--accent)}
 .fryq{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.cuprow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.cuprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.cupq{display:flex;gap:6px;flex-basis:100%}
+.cupq .tagbtn{flex:1;font-size:13px}
 .cuprow .cn{font-size:15px;white-space:nowrap}
 .cuprow .cs{flex:1;min-width:0;font-size:12px;color:var(--muted);line-height:1.3}
 .cuprow .cx{min-width:36px}
@@ -784,7 +786,8 @@ function coffeePanelHtml(d){
       +'<div class="stp sm"><button data-act="cup" data-i="'+i+'" data-v="-1" aria-label="כף שמנת אחת פחות בכוס '+(i+1)+'"'+(n?'':' disabled')+'>−</button>'
       +'<b>'+L(qtxt(n))+'</b>'
       +'<button data-act="cup" data-i="'+i+'" data-v="1" aria-label="עוד כף שמנת בכוס '+(i+1)+'">+</button></div>'
-      +'<button class="tagbtn cx" data-act="cupdel" data-i="'+i+'" aria-label="הסרת כוס '+(i+1)+'">✕</button></div>';
+      +'<button class="tagbtn cx" data-act="cupdel" data-i="'+i+'" aria-label="הסרת כוס '+(i+1)+'">✕</button>'
+      +'<div class="cupq" role="group" aria-label="כמה כפות שמנת בכוס '+(i+1)+'">'+[2,3,4].map(function(k){ return '<button class="tagbtn" data-act="cupset" data-i="'+i+'" data-v="'+k+'" aria-pressed="'+(n===k)+'">'+L(k)+' כפות</button>'; }).join('')+'</div></div>';
   });
   if(cups.length<MAX_CUPS) h+='<button class="more" data-act="cupadd">+ '+(cups.length?'עוד כוס קפה':'כוס קפה')+'</button>';
   h+='<p class="hint">כף = 15 מ״ל שמנת מתוקה 38% ≈ '+L(Math.round(f.k))+' קק״ל · רבע כוס ≈ 4 כפות.</p>';
@@ -1261,6 +1264,11 @@ function onAct(el){
     case 'cup':
       var ci=+el.dataset.i;
       editDay(ui.date,function(d){ if(d.cups&&d.cups[ci]!=null) d.cups[ci]=Math.max(0,Math.min(20,d.cups[ci]+(+v))); });
+      render(); return;
+    case 'cupset':
+      var si=+el.dataset.i, sv=+v;
+      if(!(sv>=2&&sv<=4)) return;
+      editDay(ui.date,function(d){ if(d.cups&&d.cups[si]!=null) d.cups[si]=sv; });
       render(); return;
     case 'cupdel':
       var di=+el.dataset.i;
