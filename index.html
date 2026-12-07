@@ -527,7 +527,8 @@ EX_BY_ID.incline_bb=INCLINE.bb; EX_BY_ID.incline_db=INCLINE.db;
 /* ---------- program from 2026-12-06: his "כוח והיפרטרופיה (A/B)" document ----------
    Every gym exercise is 3 straight sets; the first exercise of each day is in a heavy range after two warm-up sets.
    Day A's third exercise alternates: incline press on the week's first A day, pec deck on the second.
-   Day B ends with a kneeling cable crunch, or a plank with a plate on the back.
+   Day B ends with the forearm plank, 3 × 60 s (from 2026-12-07: the cable crunch hurt his back). Days that already
+   logged the cable crunch or the weighted plank keep showing it.
    Days before PLAN2 keep the older plan, so logged days and their set counts stay as they were.
    rest = seconds for the exercise's rest button; start = opening weight, shown until the first session under this plan. */
 var PLAN2='2026-12-06';
@@ -551,6 +552,7 @@ var EX2={
   cablecrunch:{id:'cablecrunch',he:'כפיפות בטן בכבל בעמידת ברכיים',en:'Kneeling Cable Crunch',sets:3,reps:'10–12',kind:'pin',ytq:'kneeling cable crunch',rest:75,restTxt:'60–75 שנ׳',tip:'לגלגל את הצלעות לכיוון האגן (עיגול הגב), לא רק להתכופף מהמותן.',slot:'core'},
   plankw:{id:'plankw',he:'פלאנק עם פלטה על הגב',en:'Weighted Plank',sets:3,reps:'60 שנ׳',kind:'timew',ytq:'weighted plank plate on back',rest:75,restTxt:'60–75 שנ׳',start:'פלטה של 5–10 ק״ג',tip:'רושמים את משקל הפלטה ואת השניות.',slot:'core'}
 };
+EX2.plank=p2(EX_BY_ID.plank,{sets:3,reps:'60 שנ׳',rest:75,restTxt:'60–75 שנ׳',tip:'גוף בקו ישר מהכתפיים לעקבים, בטן וישבן מכווצים, בלי לשקוע בגב התחתון.'});
 EX_BY_ID.cablecrunch=EX2.cablecrunch; EX_BY_ID.plankw=EX2.plankw;
 var WORKOUTS2={
   A:{title:'אימון A – פלג גוף עליון (כוח והיפרטרופיה) · כ־55 דק׳',ex:['bench','lat','*a3','row','lateral','facepull','preacher','pushdown']},
@@ -724,12 +726,12 @@ function aSlot(d,date){
   for(var k=weekStart(date);k<date;k=addDays(k,1)){ if(days[k]&&days[k].type==='A') return 'pecdeck'; }
   return 'incline';
 }
-function coreSlot(d){ var v=d.workout.core; if(v==='crunch'||v==='plank') return v; return exDone(d,'plankw')&&!exDone(d,'cablecrunch')?'plank':'crunch'; }
+function coreSlot(d){ return exDone(d,'cablecrunch')?'crunch':exDone(d,'plankw')?'plankw':'plank'; }
 /* An exercise added to the plan later (from) is not expected on earlier days unless it was logged there. */
 function exList(d,date){
   if(date&&date>=PLAN2&&WORKOUTS2[d.type]) return WORKOUTS2[d.type].ex.map(function(id){
     if(id==='*a3') return aSlot(d,date)==='pecdeck'?EX2.pecdeck:EX2[inclineVar(d)==='db'?'incline_db':'incline_bb'];
-    if(id==='*core') return coreSlot(d)==='plank'?EX2.plankw:EX2.cablecrunch;
+    if(id==='*core'){ var cs=coreSlot(d); return cs==='crunch'?EX2.cablecrunch:cs==='plankw'?EX2.plankw:EX2.plank; }
     return EX2[id];
   });
   var w=WORKOUTS[d.type]; if(!w) return [];
@@ -997,10 +999,6 @@ function exHtml(ex,d,date){
     var a3=aSlot(d,date);
     ctl+='<div class="seg" role="group" aria-label="התרגיל השלישי"><button data-act="slot" data-k="a3" data-v="incline" aria-pressed="'+(a3==='incline')+'">שיפוע</button><button data-act="slot" data-k="a3" data-v="pecdeck" aria-pressed="'+(a3==='pecdeck')+'">פרפר</button></div>';
   }
-  if(ex.slot==='core'){
-    var cs=coreSlot(d);
-    ctl+='<div class="seg" role="group" aria-label="תרגיל הבטן"><button data-act="slot" data-k="core" data-v="crunch" aria-pressed="'+(cs==='crunch')+'">כבל</button><button data-act="slot" data-k="core" data-v="plank" aria-pressed="'+(cs==='plank')+'">פלאנק עם פלטה</button></div>';
-  }
   if(ex.incline){
     var v=inclineVar(d);
     ctl+='<div class="seg" role="group" aria-label="סוג הציוד"><button data-act="incline-var" data-v="bb" aria-pressed="'+(v==='bb')+'">מוט</button><button data-act="incline-var" data-v="db" aria-pressed="'+(v==='db')+'">משקולות יד</button></div>';
@@ -1267,7 +1265,7 @@ function repWord(ex){ return isTimeEx(ex)?'שניות':'חזרות'; }
 function exProgress(ws){
   var we=addDays(ws,6), out={rows:[],up:0,cmp:0,ready:[],stalled:[],fresh:0}, order=[];
   if(ws>=PLAN2){
-    ['bench','lat','incline_bb','incline_db','pecdeck','row','lateral','facepull','preacher','pushdown','legpress','calf','rdl','legext','legcurl','cablecrunch','plankw'].forEach(function(id){ order.push(EX2[id]); });
+    ['bench','lat','incline_bb','incline_db','pecdeck','row','lateral','facepull','preacher','pushdown','legpress','calf','rdl','legext','legcurl','plank','cablecrunch','plankw'].forEach(function(id){ order.push(EX2[id]); });
     WORKOUTS.F.ex.forEach(function(e){ order.push(e); });
   }
   else ['A','B','F'].forEach(function(k){ WORKOUTS[k].ex.forEach(function(e){ order.push(e); if(e.id==='pecdeck'){ order.push(INCLINE.bb); order.push(INCLINE.db); } }); });
