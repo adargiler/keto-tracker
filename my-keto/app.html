@@ -123,6 +123,8 @@ bdi,[dir="ltr"]{unicode-bidi:isolate}
 .fname{font-weight:500;min-width:0;line-height:1.35}
 .fname small{display:block;font-size:12px;color:var(--muted);font-weight:400}
 .fname .fx{font-variant-numeric:tabular-nums}
+.gin{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--muted);font-weight:400}
+.gin input[type="number"]{width:84px;flex:0 0 84px;min-height:40px;padding:6px 8px}
 .fwarn{display:block;font-size:12px;color:var(--warn);font-weight:500;margin-top:2px}
 .stp{display:inline-flex;align-items:center;gap:2px}
 .stp button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:20px;line-height:1}
@@ -445,6 +447,17 @@ var FOODS={
   redwine:{label:'יין אדום יבש',sub:'כוס (150 מ״ל)',k:125,p:0.1,c:3.8,grp:'drink',step:0.5},
   whitewine:{label:'יין לבן יבש',sub:'כוס (150 מ״ל)',k:120,p:0.1,c:3.2,grp:'drink',step:0.5}
 };
+/* Grams in one portion, for foods she can weigh. Their rows get a grams box: typing the grams she ate sets the
+   portion count to grams ÷ this (kept to 3 decimals), so totals and saved days stay in portions as before. */
+var GW={burger:150,pargit:110,chickenbreast:150,schnitzpargit:100,schnitzbreast:100,schnitzfillet:100,groundpargit:150,
+  entrecote:200,sinta:200,vacio:200,picanha:200,butchercut:200,sintabone:250,steakstrips:100,groundbeef:150,groundmix:200,
+  padkrapow:200,asado:250,asadobites:150,tartare:120,carpaccio:100,porksteak:200,porkbelly:150,pulledasado:100,
+  shawveal:300,shawlamb:300,shawveallamb:300,shawturkeyveal:300,shawturkeylamb:300,
+  salmon:150,whitefish:150,smokedsalmon:50,seafoodbutter:200,feta:30,mozzarella:30,hardcheese:20,
+  cauli:150,broccoli:150,eggplant:150,zucchini:150,mushrooms:150,lettuce:50,cucumber:100,tomato:120,berries:75};
+function gramsOf(id,q){ return Math.round(q*GW[id]); }
+/* Portion count as shown: halves as ½, anything weighed to the gram as a decimal. */
+function qshow(q){ return Math.abs(q*2-Math.round(q*2))<0.01?qtxt(q):String(Math.round(q*10)/10); }
 var GROUPS=[
   {id:'meat',label:'בשר ועוף'},
   {id:'fish',label:'דגים'},
@@ -493,7 +506,7 @@ var ui={tab:'daily',date:todayStr(),pick:null,pickGrp:null,pickQ:'',newFood:null
   su:null,suMsg:'',editProfile:false,bkMsg:'',bkErr:false,bkText:'',pendingImport:null,shareMsg:'',tMsg:'',fullMsg:'',fullText:''};
 var storageOk=true;
 
-function clampQ(q){ return Math.min(99,Math.round(q*2)/2); }
+function clampQ(q,id){ return Math.min(99,id&&GW[id]?Math.round(q*1000)/1000:Math.round(q*2)/2); }
 function normProfile(p){
   if(!p||typeof p!=='object') return null;
   var o={sex:p.sex==='m'?'m':'f',age:+p.age,height:+p.height,startKg:+p.startKg,goalKg:+p.goalKg,act:[0,1,2].indexOf(+p.act)>=0?+p.act:1,startDate:isDate(p.startDate)?p.startDate:null};
@@ -511,7 +524,7 @@ function normDay(d,custom){
   var out={m:{}}, any=false;
   MEALS.forEach(function(m){
     var src=d.m[m.id], o={};
-    if(src&&typeof src==='object') Object.keys(src).forEach(function(id){ var q=+src[id]; if(q>0&&(FOODS[id]||custom[id])){ o[id]=clampQ(q); any=true; } });
+    if(src&&typeof src==='object') Object.keys(src).forEach(function(id){ var q=+src[id]; if(q>0&&(FOODS[id]||custom[id])){ o[id]=clampQ(q,id); any=true; } });
     out.m[m.id]=o;
   });
   if(d.esz==='L'||d.esz==='XL') out.esz=d.esz;
@@ -660,9 +673,11 @@ function rowHtml(meal,id,q){
   var x=itemTot(id,q), lab=esc(f.label);
   var warn=f.max&&q>f.max?'<span class="fwarn">'+esc(f.maxNote)+'</span>':'';
   return '<div class="frow"><div class="fname">'+lab+(f.sub?'<small>'+esc(f.sub)+'</small>':'')
-    +'<small class="fx">'+L(num(x.k))+' קק״ל · '+L(fmtC(x.c))+' ג׳ פחמ׳ · '+L(num(x.p))+' ג׳ חלבון</small>'+warn+'</div>'
+    +'<small class="fx">'+L(num(x.k))+' קק״ל · '+L(fmtC(x.c))+' ג׳ פחמ׳ · '+L(num(x.p))+' ג׳ חלבון</small>'+warn
+    +(GW[id]?'<label class="gin"><input type="number" id="g-'+meal+'-'+id+'" data-in="grams" data-meal="'+meal+'" data-id="'+id+'" inputmode="numeric" min="0" max="3000" step="10" value="'+gramsOf(id,q)+'" aria-label="גרם שנאכלו, '+lab+'"><span>גרם שאכלתי – אפשר לשנות</span></label>':'')
+    +'</div>'
     +'<div class="stp"><button data-act="q" data-meal="'+meal+'" data-id="'+id+'" data-v="-1" aria-label="פחות '+lab+'">−</button>'
-    +'<b>'+L(qtxt(q))+'</b>'
+    +'<b>'+L(qshow(q))+'</b>'
     +'<button data-act="q" data-meal="'+meal+'" data-id="'+id+'" data-v="1" aria-label="עוד '+lab+'">+</button></div></div>';
 }
 function customFormHtml(meal){
@@ -811,7 +826,7 @@ function mealHtml(m,d){
   var usual=usualFor(m,ui.date).filter(function(u){ return !o[u[0]]&&!(panel&&isEggOrFry(u[0])); });
   if(usual.length) h+='<div class="chips">'+usual.map(function(u){
     var f=food(u[0]);
-    return '<button class="chip add" data-act="add" data-meal="'+m.id+'" data-id="'+u[0]+'" data-q="'+u[1]+'">+ '+esc(f.label)+(u[1]!==1?' '+L('×'+qtxt(u[1])):'')+'</button>';
+    return '<button class="chip add" data-act="add" data-meal="'+m.id+'" data-id="'+u[0]+'" data-q="'+u[1]+'">+ '+esc(f.label)+(GW[u[0]]&&u[1]!==1?' '+L(gramsOf(u[0],u[1])+' ג׳'):u[1]!==1?' '+L('×'+qtxt(u[1])):'')+'</button>';
   }).join('')+'</div>';
   h+=ui.pick===m.id?pickerHtml(m.id,o):'<button class="more" data-act="pick" data-meal="'+m.id+'">+ מאכל אחר</button>';
   return h+'</section>';
@@ -1103,7 +1118,7 @@ function fullSummaryText(){
     MEALS.forEach(function(m){
       var o=d.m[m.id]||{}, k=Object.keys(o).filter(function(id){ return food(id); }); if(!k.length) return;
       var mt=mealTot(o,E);
-      out.push('  '+m.label+' ('+num(mt.k)+' קק״ל, '+fmtC(mt.c)+' ג׳ פחמ׳): '+k.map(function(id){ var f=food(id); return (f.short||f.label)+' ×'+qn(o[id]); }).join(', ')+(E&&EGG_STYLES.some(function(id){ return o[id]; })?' · ביצים '+d.esz:''));
+      out.push('  '+m.label+' ('+num(mt.k)+' קק״ל, '+fmtC(mt.c)+' ג׳ פחמ׳): '+k.map(function(id){ var f=food(id); return (f.short||f.label)+(GW[id]?' '+gramsOf(id,o[id])+' ג׳':' ×'+qn(o[id])); }).join(', ')+(E&&EGG_STYLES.some(function(id){ return o[id]; })?' · ביצים '+d.esz:''));
     });
   });
   return out.join('\n');
@@ -1338,10 +1353,10 @@ function onAct(el){
     case 'goday': ui.date=v; ui.tab='daily'; ui.pick=null; render(); window.scrollTo(0,0); return;
     case 'intro-ok': S.introSeen=true; save(); render(); return;
     case 'add':
-      editDay(ui.date,function(d){ var o=d.m[meal], f=food(id); if(!f) return; o[id]=clampQ(o[id]?o[id]+(f.step||1):+el.dataset.q||1); });
+      editDay(ui.date,function(d){ var o=d.m[meal], f=food(id); if(!f) return; o[id]=clampQ(o[id]?o[id]+(f.step||1):+el.dataset.q||1,id); });
       render(); return;
     case 'q':
-      editDay(ui.date,function(d){ var o=d.m[meal], f=food(id); if(!f||!o[id]) return; var q=clampQ(o[id]+(+v)*(f.step||1)); if(q<=0) delete o[id]; else o[id]=q; });
+      editDay(ui.date,function(d){ var o=d.m[meal], f=food(id); if(!f||!o[id]) return; var q=clampQ(o[id]+(+v)*(f.step||1),id); if(q<0.001) delete o[id]; else o[id]=q; });
       render(); return;
     case 'egg':
       editDay(ui.date,function(d){
@@ -1469,6 +1484,11 @@ document.addEventListener('click',function(e){
 document.addEventListener('change',function(e){
   var el=e.target;
   if(el.id==='t-k'||el.id==='t-p'||el.id==='t-c'){ onTargetChange(el); return; }
+  if(el.dataset&&el.dataset.in==='grams'){
+    var gid=el.dataset.id, gm=el.dataset.meal, g=Math.max(0,Math.min(3000,Math.round(+el.value||0)));
+    editDay(ui.date,function(d){ var o=d.m[gm]; if(!o||!GW[gid]) return; if(g<=0) delete o[gid]; else o[gid]=clampQ(g/GW[gid],gid); });
+    render(); return;
+  }
   if(el.id==='w-date'){
     var typed=($('#w-kg')||{}).value||'';
     ui.wDate=el.value||null; ui.wMsg=''; render();
@@ -1486,7 +1506,7 @@ document.addEventListener('input',function(e){
 document.addEventListener('keydown',function(e){
   if(e.key!=='Enter'||!e.target||e.target.tagName!=='INPUT') return;
   var id=e.target.id;
-  if(id==='pk-q'){ e.preventDefault(); e.target.blur(); }
+  if(id==='pk-q'||/^g-/.test(id)){ e.preventDefault(); e.target.blur(); }
   else if(id==='w-kg'){ e.preventDefault(); onAct($('[data-act="wsave"]')); }
   else if(/^cf-/.test(id)){ e.preventDefault(); var b=$('[data-act="savefood"]'); if(b) onAct(b); }
 });
