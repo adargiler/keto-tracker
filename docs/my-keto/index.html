@@ -123,8 +123,8 @@ bdi,[dir="ltr"]{unicode-bidi:isolate}
 .fname{font-weight:500;min-width:0;line-height:1.35}
 .fname small{display:block;font-size:12px;color:var(--muted);font-weight:400}
 .fname .fx{font-variant-numeric:tabular-nums}
-.gin{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--muted);font-weight:400}
-.gin input[type="number"]{width:84px;flex:0 0 84px;min-height:40px;padding:6px 8px}
+.fmeta{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:12px;color:var(--muted)}
+.fmeta input[type="number"]{width:84px;flex:0 0 84px;min-height:40px;padding:6px 8px}
 .fwarn{display:block;font-size:12px;color:var(--warn);font-weight:500;margin-top:2px}
 .stp{display:inline-flex;align-items:center;gap:2px}
 .stp button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:20px;line-height:1}
@@ -447,17 +447,16 @@ var FOODS={
   redwine:{label:'יין אדום יבש',sub:'כוס (150 מ״ל)',k:125,p:0.1,c:3.8,grp:'drink',step:0.5},
   whitewine:{label:'יין לבן יבש',sub:'כוס (150 מ״ל)',k:120,p:0.1,c:3.2,grp:'drink',step:0.5}
 };
-/* Grams in one portion, for foods she can weigh. Their rows get a grams box: typing the grams she ate sets the
-   portion count to grams ÷ this (kept to 3 decimals), so totals and saved days stay in portions as before. */
+/* Grams in one unit, for foods she can weigh (like g in index.html). Their rows get a "grams per unit" box under the count;
+   a changed weight is saved in day.g[meal][id] and the unit's figures scale by grams ÷ this. */
 var GW={burger:150,pargit:110,chickenbreast:150,schnitzpargit:100,schnitzbreast:100,schnitzfillet:100,groundpargit:150,
   entrecote:200,sinta:200,vacio:200,picanha:200,butchercut:200,sintabone:250,steakstrips:100,groundbeef:150,groundmix:200,
   padkrapow:200,asado:250,asadobites:150,tartare:120,carpaccio:100,porksteak:200,porkbelly:150,pulledasado:100,
   shawveal:300,shawlamb:300,shawveallamb:300,shawturkeyveal:300,shawturkeylamb:300,
   salmon:150,whitefish:150,smokedsalmon:50,seafoodbutter:200,feta:30,mozzarella:30,hardcheese:20,
   cauli:150,broccoli:150,eggplant:150,zucchini:150,mushrooms:150,lettuce:50,cucumber:100,tomato:120,berries:75};
-function gramsOf(id,q){ return Math.round(q*GW[id]); }
-/* Portion count as shown: halves as ½, anything weighed to the gram as a decimal. */
-function qshow(q){ return Math.abs(q*2-Math.round(q*2))<0.01?qtxt(q):String(Math.round(q*10)/10); }
+function gOf(d,meal){ return (d&&d.g&&d.g[meal])||{}; }
+function unitG(id,G){ return (G&&G[id])||GW[id]; }
 var GROUPS=[
   {id:'meat',label:'בשר ועוף'},
   {id:'fish',label:'דגים'},
@@ -506,7 +505,7 @@ var ui={tab:'daily',date:todayStr(),pick:null,pickGrp:null,pickQ:'',newFood:null
   su:null,suMsg:'',editProfile:false,bkMsg:'',bkErr:false,bkText:'',pendingImport:null,shareMsg:'',tMsg:'',fullMsg:'',fullText:''};
 var storageOk=true;
 
-function clampQ(q,id){ return Math.min(99,id&&GW[id]?Math.round(q*1000)/1000:Math.round(q*2)/2); }
+function clampQ(q){ return Math.min(99,Math.round(q*2)/2); }
 function normProfile(p){
   if(!p||typeof p!=='object') return null;
   var o={sex:p.sex==='m'?'m':'f',age:+p.age,height:+p.height,startKg:+p.startKg,goalKg:+p.goalKg,act:[0,1,2].indexOf(+p.act)>=0?+p.act:1,startDate:isDate(p.startDate)?p.startDate:null};
@@ -524,8 +523,12 @@ function normDay(d,custom){
   var out={m:{}}, any=false;
   MEALS.forEach(function(m){
     var src=d.m[m.id], o={};
-    if(src&&typeof src==='object') Object.keys(src).forEach(function(id){ var q=+src[id]; if(q>0&&(FOODS[id]||custom[id])){ o[id]=clampQ(q,id); any=true; } });
+    if(src&&typeof src==='object') Object.keys(src).forEach(function(id){ var q=+src[id]; if(q>0&&(FOODS[id]||custom[id])){ o[id]=clampQ(q); any=true; } });
     out.m[m.id]=o;
+  });
+  if(d.g&&typeof d.g==='object') MEALS.forEach(function(m){
+    var src=d.g[m.id]; if(!src||typeof src!=='object') return;
+    Object.keys(src).forEach(function(id){ var g=Math.round(+src[id]); if(GW[id]&&out.m[m.id][id]&&g>0&&g<=3000&&g!==GW[id]){ out.g=out.g||{}; (out.g[m.id]=out.g[m.id]||{})[id]=g; } });
   });
   if(d.esz==='L'||d.esz==='XL') out.esz=d.esz;
   if(Array.isArray(d.cups)&&d.cups.length){
@@ -576,15 +579,16 @@ function calcTargets(pr,kg){
 
 /* ---------- food maths ---------- */
 function food(id){ return FOODS[id]||S.custom[id]||null; }
-function itemTot(id,q,E){ var f=food(id); if(f&&E&&EGG_STYLES.indexOf(id)>=0) f=E; return f?{k:f.k*q,p:f.p*q,c:f.c*q}:{k:0,p:0,c:0}; }
-function mealTot(o,E){ var r={k:0,p:0,c:0}; for(var id in o){ var x=itemTot(id,o[id],E); r.k+=x.k; r.p+=x.p; r.c+=x.c; } return r; }
+/* G = the meal's grams per unit (gOf), for weighed foods whose weight was changed. */
+function itemTot(id,q,E,G){ var f=food(id); if(f&&E&&EGG_STYLES.indexOf(id)>=0) f=E; if(!f) return {k:0,p:0,c:0}; var s=GW[id]?q*unitG(id,G)/GW[id]:q; return {k:f.k*s,p:f.p*s,c:f.c*s}; }
+function mealTot(o,E,G){ var r={k:0,p:0,c:0}; for(var id in o){ var x=itemTot(id,o[id],E,G); r.k+=x.k; r.p+=x.p; r.c+=x.c; } return r; }
 /* Cream in the day's coffees: tablespoons of sweet cream 38%, summed over the cups. */
 function cupSpoons(d){ return d&&Array.isArray(d.cups)?d.cups.reduce(function(a,b){ return a+(+b||0); },0):0; }
 function cupsTot(d){ var s=cupSpoons(d), f=FOODS.creamtbsp; return {k:s*f.k,p:s*f.p,c:s*f.c}; }
 function dayTot(d){
   var r={k:0,p:0,c:0}; if(!d) return r;
   var E=eggOf(d);
-  MEALS.forEach(function(m){ var x=mealTot(d.m[m.id]||{},E); r.k+=x.k; r.p+=x.p; r.c+=x.c; });
+  MEALS.forEach(function(m){ var x=mealTot(d.m[m.id]||{},E,gOf(d,m.id)); r.k+=x.k; r.p+=x.p; r.c+=x.c; });
   var cx=cupsTot(d); r.k+=cx.k; r.p+=cx.p; r.c+=cx.c;
   return r;
 }
@@ -597,6 +601,7 @@ function editDay(date,fn){
   var had=dayHasEggs(d);
   fn(d);
   if(!d.esz&&!had&&dayHasEggs(d)) d.esz=eggPref();
+  if(d.g){ MEALS.forEach(function(m){ var G=d.g[m.id]; if(!G) return; for(var id in G) if(!d.m[m.id][id]) delete G[id]; if(!Object.keys(G).length) delete d.g[m.id]; }); if(!Object.keys(d.g).length) delete d.g; }
   if(d.cups&&!d.cups.length) delete d.cups;
   if(!dayLogged(d)&&!d.cups) delete S.days[date];
   save();
@@ -668,17 +673,17 @@ function summaryHtml(d){
     +meterHtml({label:'חלבון',val:t.p,target:T.p,txt:num(t.p),ttxt:T.p,unit:'ג׳',cls:'p',note:pNote,scls:logged&&pLeft<=0?'ok':''})
     +'</div></section>';
 }
-function rowHtml(meal,id,q){
+function rowHtml(meal,id,q,G){
   var f=food(id); if(!f) return '';
-  var x=itemTot(id,q), lab=esc(f.label);
+  var x=itemTot(id,q,null,G), lab=esc(f.label);
   var warn=f.max&&q>f.max?'<span class="fwarn">'+esc(f.maxNote)+'</span>':'';
   return '<div class="frow"><div class="fname">'+lab+(f.sub?'<small>'+esc(f.sub)+'</small>':'')
-    +'<small class="fx">'+L(num(x.k))+' קק״ל · '+L(fmtC(x.c))+' ג׳ פחמ׳ · '+L(num(x.p))+' ג׳ חלבון</small>'+warn
-    +(GW[id]?'<label class="gin"><input type="number" id="g-'+meal+'-'+id+'" data-in="grams" data-meal="'+meal+'" data-id="'+id+'" inputmode="numeric" min="0" max="3000" step="10" value="'+gramsOf(id,q)+'" aria-label="גרם שנאכלו, '+lab+'"><span>גרם שאכלתי – אפשר לשנות</span></label>':'')
-    +'</div>'
+    +'<small class="fx">'+L(num(x.k))+' קק״ל · '+L(fmtC(x.c))+' ג׳ פחמ׳ · '+L(num(x.p))+' ג׳ חלבון</small>'+warn+'</div>'
     +'<div class="stp"><button data-act="q" data-meal="'+meal+'" data-id="'+id+'" data-v="-1" aria-label="פחות '+lab+'">−</button>'
-    +'<b>'+L(qshow(q))+'</b>'
-    +'<button data-act="q" data-meal="'+meal+'" data-id="'+id+'" data-v="1" aria-label="עוד '+lab+'">+</button></div></div>';
+    +'<b>'+L(qtxt(q))+'</b>'
+    +'<button data-act="q" data-meal="'+meal+'" data-id="'+id+'" data-v="1" aria-label="עוד '+lab+'">+</button></div>'
+    +(GW[id]?'<div class="fmeta"><input type="number" id="g-'+meal+'-'+id+'" data-in="grams" data-meal="'+meal+'" data-id="'+id+'" inputmode="numeric" min="0" step="10" value="'+unitG(id,G)+'" aria-label="גרם ליחידה, '+lab+'"><span>גרם ליחידה</span></div>':'')
+    +'</div>';
 }
 function customFormHtml(meal){
   return '<div class="cform">'
@@ -816,17 +821,17 @@ function coffeePanelHtml(d){
   return h+'</div>';
 }
 function mealHtml(m,d){
-  var o=(d&&d.m[m.id])||{}, ids=Object.keys(o), t=mealTot(o,eggOf(d)), panel=hasEggPanel(m.id,o), coffee=m.id==='morning';
+  var o=(d&&d.m[m.id])||{}, G=gOf(d,m.id), ids=Object.keys(o), t=mealTot(o,eggOf(d),G), panel=hasEggPanel(m.id,o), coffee=m.id==='morning';
   if(coffee){ var cx=cupsTot(d); t={k:t.k+cx.k,p:t.p+cx.p,c:t.c+cx.c}; }
   var h='<section class="card"><div class="card-h"><h3>'+m.label+'</h3>'
     +(t.k>0||ids.length?'<span class="mt">'+L(num(t.k))+' קק״ל · '+L(fmtC(t.c))+' ג׳ פחמ׳</span>':'')+'</div>';
   if(coffee) h+=coffeePanelHtml(d);
   if(panel) h+=eggPanelHtml(m.id,o,d);
-  ids.forEach(function(id){ if(!(panel&&isEggOrFry(id))) h+=rowHtml(m.id,id,o[id]); });
+  ids.forEach(function(id){ if(!(panel&&isEggOrFry(id))) h+=rowHtml(m.id,id,o[id],G); });
   var usual=usualFor(m,ui.date).filter(function(u){ return !o[u[0]]&&!(panel&&isEggOrFry(u[0])); });
   if(usual.length) h+='<div class="chips">'+usual.map(function(u){
     var f=food(u[0]);
-    return '<button class="chip add" data-act="add" data-meal="'+m.id+'" data-id="'+u[0]+'" data-q="'+u[1]+'">+ '+esc(f.label)+(GW[u[0]]&&u[1]!==1?' '+L(gramsOf(u[0],u[1])+' ג׳'):u[1]!==1?' '+L('×'+qtxt(u[1])):'')+'</button>';
+    return '<button class="chip add" data-act="add" data-meal="'+m.id+'" data-id="'+u[0]+'" data-q="'+u[1]+'">+ '+esc(f.label)+(u[1]!==1?' '+L('×'+qtxt(u[1])):'')+'</button>';
   }).join('')+'</div>';
   h+=ui.pick===m.id?pickerHtml(m.id,o):'<button class="more" data-act="pick" data-meal="'+m.id+'">+ מאכל אחר</button>';
   return h+'</section>';
@@ -996,7 +1001,7 @@ function weekData(ws){
       logged.push(date); sum.k+=tot.k; sum.p+=tot.p; sum.c+=tot.c; if(tot.c<=S.targets.c+0.05) okC++;
       if(!max||tot.c>max.c) max={date:date,c:tot.c};
       /* where the week's net carbs came from, per food */
-      MEALS.forEach(function(m){ var o=d.m[m.id]||{}; for(var id in o){ var c=itemTot(id,o[id],eggOf(d)).c; if(c>0) src[id]=(src[id]||0)+c; } });
+      MEALS.forEach(function(m){ var o=d.m[m.id]||{}; for(var id in o){ var c=itemTot(id,o[id],eggOf(d),gOf(d,m.id)).c; if(c>0) src[id]=(src[id]||0)+c; } });
       var cc=cupsTot(d).c; if(cc>0) src.creamtbsp=(src.creamtbsp||0)+cc;
     }
   }
@@ -1052,7 +1057,7 @@ function fullSummaryText(){
     sum.k+=tot.k; sum.p+=tot.p; sum.c+=tot.c; if(tot.c<=T.c+0.05) okC++;
     byDay.push({date:date,c:tot.c});
     MEALS.forEach(function(m){ var o=d.m[m.id]||{}; for(var id in o){
-      var x=itemTot(id,o[id],E); if(x.c>0) src[id]=(src[id]||0)+x.c;
+      var x=itemTot(id,o[id],E,gOf(d,m.id)); if(x.c>0) src[id]=(src[id]||0)+x.c;
       var e=eaten[id]||(eaten[id]={days:{},q:0}); e.days[date]=1; e.q+=o[id];
     } });
     var cx=cupsTot(d); if(cx.c>0) src.creamtbsp=(src.creamtbsp||0)+cx.c;
@@ -1117,8 +1122,8 @@ function fullSummaryText(){
     if(Array.isArray(d.cups)&&d.cups.length) out.push('  קפה: '+d.cups.length+' כוסות · '+d.cups.map(function(x){ return x?qn(x)+' כפות שמנת':'שחור'; }).join(', '));
     MEALS.forEach(function(m){
       var o=d.m[m.id]||{}, k=Object.keys(o).filter(function(id){ return food(id); }); if(!k.length) return;
-      var mt=mealTot(o,E);
-      out.push('  '+m.label+' ('+num(mt.k)+' קק״ל, '+fmtC(mt.c)+' ג׳ פחמ׳): '+k.map(function(id){ var f=food(id); return (f.short||f.label)+(GW[id]?' '+gramsOf(id,o[id])+' ג׳':' ×'+qn(o[id])); }).join(', ')+(E&&EGG_STYLES.some(function(id){ return o[id]; })?' · ביצים '+d.esz:''));
+      var G=gOf(d,m.id), mt=mealTot(o,E,G);
+      out.push('  '+m.label+' ('+num(mt.k)+' קק״ל, '+fmtC(mt.c)+' ג׳ פחמ׳): '+k.map(function(id){ var f=food(id); return (f.short||f.label)+' ×'+qn(o[id])+(GW[id]?' ('+unitG(id,G)+' ג׳ ליחידה)':''); }).join(', ')+(E&&EGG_STYLES.some(function(id){ return o[id]; })?' · ביצים '+d.esz:''));
     });
   });
   return out.join('\n');
@@ -1353,10 +1358,10 @@ function onAct(el){
     case 'goday': ui.date=v; ui.tab='daily'; ui.pick=null; render(); window.scrollTo(0,0); return;
     case 'intro-ok': S.introSeen=true; save(); render(); return;
     case 'add':
-      editDay(ui.date,function(d){ var o=d.m[meal], f=food(id); if(!f) return; o[id]=clampQ(o[id]?o[id]+(f.step||1):+el.dataset.q||1,id); });
+      editDay(ui.date,function(d){ var o=d.m[meal], f=food(id); if(!f) return; o[id]=clampQ(o[id]?o[id]+(f.step||1):+el.dataset.q||1); });
       render(); return;
     case 'q':
-      editDay(ui.date,function(d){ var o=d.m[meal], f=food(id); if(!f||!o[id]) return; var q=clampQ(o[id]+(+v)*(f.step||1),id); if(q<0.001) delete o[id]; else o[id]=q; });
+      editDay(ui.date,function(d){ var o=d.m[meal], f=food(id); if(!f||!o[id]) return; var q=clampQ(o[id]+(+v)*(f.step||1)); if(q<=0) delete o[id]; else o[id]=q; });
       render(); return;
     case 'egg':
       editDay(ui.date,function(d){
@@ -1486,7 +1491,7 @@ document.addEventListener('change',function(e){
   if(el.id==='t-k'||el.id==='t-p'||el.id==='t-c'){ onTargetChange(el); return; }
   if(el.dataset&&el.dataset.in==='grams'){
     var gid=el.dataset.id, gm=el.dataset.meal, g=Math.max(0,Math.min(3000,Math.round(+el.value||0)));
-    editDay(ui.date,function(d){ var o=d.m[gm]; if(!o||!GW[gid]) return; if(g<=0) delete o[gid]; else o[gid]=clampQ(g/GW[gid],gid); });
+    editDay(ui.date,function(d){ if(!d.m[gm]||!d.m[gm][gid]||!GW[gid]) return; d.g=d.g||{}; var G=d.g[gm]=d.g[gm]||{}; if(g>0&&g!==GW[gid]) G[gid]=g; else delete G[gid]; });
     render(); return;
   }
   if(el.id==='w-date'){
