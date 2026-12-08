@@ -396,6 +396,10 @@ var FOODS={
   coategg:{label:'ביצה לציפוי',k:72,p:6.3,c:0.4,eg:{k:0,p:0,c:0}},
   mustard:{label:'חרדל (כף)',k:10,p:0.6,c:0.5},
   sintabone:{label:'סינטה על העצם מיושנת (דריי אייג׳)',g:500,kg:2.55,pg:0.16,cg:0,note:'משקל נא עם העצם'},
+  porksteak:{label:'סטייק לבן (חזיר) על הגריל',g:300,kg:2.3,pg:0.17,cg:0,note:'משקל נא'},
+  porkbelly:{label:'בטן חזיר על הגריל',g:250,kg:5.2,pg:0.093,cg:0,note:'משקל נא'},
+  tartare:{label:'טרטר בקר',g:150,kg:1.45,pg:0.21,cg:0,note:'משקל הבשר'},
+  carpaccio:{label:'קרפצ׳יו בקר',g:120,kg:1.45,pg:0.21,cg:0,note:'משקל הבשר'},
   asadobites:{label:'חטיפי אסאדו',g:300,kg:2.7,pg:0.1,cg:0,note:'משקל נא עם העצם'},
   /* Shawarma from a stand, cooked weight (meat only). Estimates per 100 g cooked, spit fat included:
      veal 280 kcal / 25 g protein, lamb 330 / 23, turkey with lamb fat 230 / 24; mixes are half and half. */
@@ -479,7 +483,8 @@ var LUNCH_GROUPS=[
   {label:'פלפל חריף – פרוס',ids:['chiligreen','chilired']}
 ];
 var DINNER_GROUPS=[
-  {label:'נתחים על הגריל והמבורגרים',ids:['entrecote','sinta','vacio','picanha','butchercut','sintabone','burger','lambchop','asado','asadobites']},
+  {label:'נתחים על הגריל והמבורגרים',ids:['entrecote','sinta','vacio','picanha','butchercut','sintabone','burger','lambchop','asado','asadobites','porksteak','porkbelly']},
+  {label:'טרטר וקרפצ׳יו – בקר נא, שמן, מלח וחריף מוסיפים בנפרד',ids:['tartare','carpaccio','oliveoil','oliveoiltsp','saltpinch','chiligreen','chilired']},
   {label:'רוסטביף – פרוסות חמות',ids:['roastbeefhot']},
   {label:'שווארמה מהדוכן – 300 גרם מוכן, וטחינה בכפות',ids:['shawveal','shawlamb','shawveallamb','shawturkeyveal','shawturkeylamb','tahiniready']},
   {label:'מהתנור בבית – לפי מנות (אפשר חצי)',ids:['moussaka']},
