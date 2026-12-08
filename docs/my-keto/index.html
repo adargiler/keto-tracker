@@ -483,7 +483,7 @@ var LS_KEY='my-keto-v1';
 function blankState(){ return {v:1,profile:null,targets:null,days:{},weights:{},custom:{},lastBackup:0,introSeen:false,eggSize:'XL'}; }
 var S=blankState();
 var ui={tab:'daily',date:todayStr(),pick:null,pickGrp:null,pickQ:'',newFood:null,wPer:false,wMsg:'',wErr:false,delW:null,week:null,
-  su:null,suMsg:'',editProfile:false,bkMsg:'',bkErr:false,bkText:'',pendingImport:null,shareMsg:'',tMsg:''};
+  su:null,suMsg:'',editProfile:false,bkMsg:'',bkErr:false,bkText:'',pendingImport:null,shareMsg:'',tMsg:'',fullMsg:'',fullText:''};
 var storageOk=true;
 
 function clampQ(q){ return Math.min(99,Math.round(q*2)/2); }
@@ -1007,6 +1007,100 @@ function shareText(w){
   return lines.join('\n');
 }
 function sgnInt(x){ var r=Math.round(x); return (r>0?'+':r<0?'−':'')+num(Math.abs(r)); }
+/* Everything logged since the start, as plain text to send and paste somewhere for analysis:
+   profile and targets, totals, weigh-ins, week by week, carb sources, usual foods, the foods' unit figures, then every day's meals.
+   Built on the phone from her own data; nothing personal is stored in the code. */
+function fullSummaryText(){
+  var pr=S.profile, T=S.targets, t=todayStr(), out=[];
+  var dates=Object.keys(S.days).filter(function(k){ return isDate(k)&&k<=t&&dayLogged(S.days[k]); }).sort();
+  var first=pr.startDate||dates[0]||t;
+  function f1(x){ return (Math.round(x*10)/10).toFixed(1); }
+  function qn(q){ return String(Math.round(q*100)/100); }
+  out.push('הקיטו שלי · סיכום מלא מ־'+dm(first)+'.'+fromYmd(first).getFullYear()+' עד '+dm(t)+'.'+fromYmd(t).getFullYear());
+  out.push('');
+  out.push('== פרטים ויעדים ==');
+  out.push('גיל '+pr.age+' · גובה '+pr.height+' ס״מ · משקל בתחילת הקיטו '+kg1(pr.startKg)+' ק״ג'+(pr.startDate?' ('+dm(pr.startDate)+')':'')+' · יעד '+(pr.goalKg?kg1(pr.goalKg)+' ק״ג':'לא הוגדר'));
+  out.push('פעילות: '+ACTS[pr.act].label+' · הוצאה יומית משוערת כ־'+num(Math.round(tdeeOf(pr,lastWeight())/10)*10)+' קק״ל');
+  out.push('יעדים יומיים: '+num(T.k)+' קק״ל · '+T.p+' ג׳ חלבון · עד '+T.c+' ג׳ פחמימות נטו');
+  out.push('');
+  out.push('== סיכום כללי ==');
+  var span=daysBetween(first,t)+1, sum={k:0,p:0,c:0}, okC=0, src={}, eaten={}, byDay=[];
+  dates.forEach(function(date){
+    var d=S.days[date], tot=dayTot(d), E=eggOf(d);
+    sum.k+=tot.k; sum.p+=tot.p; sum.c+=tot.c; if(tot.c<=T.c+0.05) okC++;
+    byDay.push({date:date,c:tot.c});
+    MEALS.forEach(function(m){ var o=d.m[m.id]||{}; for(var id in o){
+      var x=itemTot(id,o[id],E); if(x.c>0) src[id]=(src[id]||0)+x.c;
+      var e=eaten[id]||(eaten[id]={days:{},q:0}); e.days[date]=1; e.q+=o[id];
+    } });
+    var cx=cupsTot(d); if(cx.c>0) src.creamtbsp=(src.creamtbsp||0)+cx.c;
+    if(cupSpoons(d)>0){ var ce=eaten.creamtbsp||(eaten.creamtbsp={days:{},q:0}); ce.days[date]=1; ce.q+=cupSpoons(d); }
+  });
+  var n=dates.length;
+  out.push('ימים שנרשמו: '+n+' מתוך '+span+' ימים מתחילת הקיטו');
+  if(n){
+    out.push('ממוצע ליום: '+num(sum.k/n)+' קק״ל · '+num(sum.p/n)+' ג׳ חלבון · '+fmtC(sum.c/n)+' ג׳ פחמימות נטו');
+    out.push('ימים עד '+T.c+' ג׳ פחמימות נטו: '+okC+' מתוך '+n);
+    var hi=byDay.slice().sort(function(a,b){ return b.c-a.c; }).slice(0,3);
+    out.push('הימים עם הכי הרבה פחמימות: '+hi.map(function(x){ return dm(x.date)+' ('+fmtC(x.c)+' ג׳)'; }).join(', '));
+  }
+  out.push('');
+  out.push('== שקילות ==');
+  var en=entries();
+  if(!en.length) out.push('אין שקילות.');
+  else{
+    en.forEach(function(e){ out.push(dm(e.date)+'.'+fromYmd(e.date).getFullYear()+' (יום '+HE_D[fromYmd(e.date).getDay()]+'): '+kg1(e.kg)+' ק״ג'+(e.per?' · שבוע מחזור':'')); });
+    var a=en[0], b=en[en.length-1];
+    out.push('שינוי מהמשקל בתחילת הקיטו ('+kg1(pr.startKg)+'): '+signed(b.kg-pr.startKg)+' ק״ג');
+    if(en.length>1){ var wk=daysBetween(a.date,b.date)/7; out.push('מהשקילה הראשונה לאחרונה: '+signed(b.kg-a.kg)+' ק״ג ב־'+f1(wk)+' שבועות'+(wk>=1?' (ממוצע '+signed((b.kg-a.kg)/wk)+' ק״ג לשבוע)':'')); }
+    if(pr.goalKg) out.push('עד היעד: '+(b.kg>pr.goalKg?kg1(b.kg-pr.goalKg)+' ק״ג':'הגיעה ליעד'));
+  }
+  out.push('');
+  out.push('== שבוע אחרי שבוע (שני עד ראשון) ==');
+  for(var ws=mondayOf(first); ws<=t; ws=addDays(ws,7)){
+    var w=weekData(ws), line='שבוע '+dm(w.ws)+'–'+dm(w.we)+': ';
+    line+=w.avg?w.n+' ימים · ממוצע '+num(w.avg.k)+' קק״ל · '+num(w.avg.p)+' ג׳ חלבון · '+fmtC(w.avg.c)+' ג׳ פחמ׳ נטו · '+w.okC+'/'+w.n+' ימים עד '+T.c+' ג׳':'לא נרשם אוכל';
+    if(w.wStart) line+=' · שקילה '+dm(w.wStart.date)+': '+kg1(w.wStart.kg)+(w.wStart.per?' (מחזור)':'');
+    out.push(line);
+  }
+  out.push('');
+  var top=Object.keys(src).filter(function(id){ return food(id); }).sort(function(a,b){ return src[b]-src[a]; }).slice(0,6);
+  if(top.length){
+    out.push('== מאיפה הגיעו הפחמימות (סה״כ) ==');
+    top.forEach(function(id){ out.push(food(id).label+': '+fmtC(src[id])+' ג׳ ('+Math.round(src[id]/sum.c*100)+'%)'); });
+    out.push('');
+  }
+  var ids=Object.keys(eaten).filter(function(id){ return food(id); }).sort(function(a,b){ return Object.keys(eaten[b].days).length-Object.keys(eaten[a].days).length; });
+  if(ids.length){
+    out.push('== המאכלים שנאכלו – כמה ימים, ומה יחידה אחת ==');
+    ids.forEach(function(id){
+      var f=food(id), dn=Object.keys(eaten[id].days).length;
+      var egg=EGG_STYLES.indexOf(id)>=0;
+      out.push(f.label+': '+dn+' ימים, '+qn(eaten[id].q)+' יחידות בסה״כ · יחידה = '+(egg?'ביצה אחת (הערכים לפי הגודל, ראו למטה)':(f.sub||'מנה')+': '+num(f.k)+' קק״ל, '+fmtC(f.p)+' ג׳ חלבון, '+fmtC(f.c)+' ג׳ פחמ׳ נטו')+(S.custom[id]?' (מאכל שהיא הוסיפה)':''));
+    });
+    out.push('(ביצים: הערכים לפי גודל הביצה שנבחר בכל יום – L ‏'+EGG.L.k+' קק״ל, XL ‏'+EGG.XL.k+' קק״ל לביצה)');
+    out.push('');
+  }
+  var cust=Object.keys(S.custom||{});
+  if(cust.length){
+    out.push('== מאכלים שהיא הוסיפה בעצמה ==');
+    cust.forEach(function(id){ var f=S.custom[id]; out.push(f.label+': '+num(f.k)+' קק״ל, '+fmtC(f.p)+' ג׳ חלבון, '+fmtC(f.c)+' ג׳ פחמ׳ נטו ליחידה'); });
+    out.push('');
+  }
+  out.push('== יום אחרי יום ==');
+  dates.forEach(function(date){
+    var d=S.days[date], tot=dayTot(d), E=eggOf(d);
+    out.push('');
+    out.push('יום '+HE_D[fromYmd(date).getDay()]+' '+dm(date)+': '+num(tot.k)+' קק״ל · '+num(tot.p)+' ג׳ חלבון · '+fmtC(tot.c)+' ג׳ פחמ׳ נטו'+(tot.c>T.c+0.05?' (מעל '+T.c+')':'')+(S.weights[date]?' · שקילה '+kg1(S.weights[date].kg)+(S.weights[date].per?' (מחזור)':''):''));
+    if(Array.isArray(d.cups)&&d.cups.length) out.push('  קפה: '+d.cups.length+' כוסות · '+d.cups.map(function(x){ return x?qn(x)+' כפות שמנת':'שחור'; }).join(', '));
+    MEALS.forEach(function(m){
+      var o=d.m[m.id]||{}, k=Object.keys(o).filter(function(id){ return food(id); }); if(!k.length) return;
+      var mt=mealTot(o,E);
+      out.push('  '+m.label+' ('+num(mt.k)+' קק״ל, '+fmtC(mt.c)+' ג׳ פחמ׳): '+k.map(function(id){ var f=food(id); return (f.short||f.label)+' ×'+qn(o[id]); }).join(', ')+(E&&EGG_STYLES.some(function(id){ return o[id]; })?' · ביצים '+d.esz:''));
+    });
+  });
+  return out.join('\n');
+}
 /* The week's conclusions: keto (net carbs), where the carbs came from, calories, protein, the change from last week and the weigh-in. */
 function weekNotes(w,pw){
   var T=S.targets, out=[], pr=S.profile;
@@ -1069,6 +1163,11 @@ function weekHtml(){
     +'<pre class="preview" dir="rtl">'+esc(txt)+'</pre>'
     +'<button class="btn" data-act="share">שליחה בוואטסאפ או בהודעה</button>'
     +'<p class="msg">'+ui.shareMsg+'</p></section>';
+  h+='<section class="card"><div class="card-h"><h3>סיכום מלא מההתחלה</h3></div>'
+    +'<p class="note">כל מה שנרשם מתחילת הקיטו בטקסט אחד: פרטים ויעדים, שקילות, כל שבוע, ממה הגיעו הפחמימות, וכל יום עם הארוחות. אפשר לשלוח או להעתיק ולהדביק לניתוח.</p>'
+    +'<div class="row-btns"><button class="btn" data-act="fullshare">שליחת הסיכום המלא</button><button class="btn alt" data-act="fullcopy">העתקה</button></div>'
+    +(ui.fullText?'<textarea id="full-text" readonly aria-label="הסיכום המלא">'+esc(ui.fullText)+'</textarea>':'')
+    +'<p class="msg">'+(ui.fullMsg||'')+'</p></section>';
   return h;
 }
 
@@ -1312,6 +1411,12 @@ function onAct(el){
       var cur=mondayOf(t), nw=addDays(ui.week||mondayOf(addDays(t,-1)),7*(+v));
       if(nw>cur) return;
       ui.week=nw; ui.shareMsg=''; render(); return;
+    case 'fullshare':
+      var ft=fullSummaryText();
+      if(navigator.share) navigator.share({text:ft}).then(function(){ ui.fullMsg=''; ui.fullText=''; render(); },function(e){ if(!(e&&e.name==='AbortError')) copyFull(ft); });
+      else copyFull(ft);
+      return;
+    case 'fullcopy': copyFull(fullSummaryText()); return;
     case 'share':
       var txt=shareText(weekData(ui.week||mondayOf(addDays(t,-1))));
       if(navigator.share){
@@ -1332,6 +1437,11 @@ function onAct(el){
     case 'imp-apply': if(ui.pendingImport){ S=ui.pendingImport; ui.pendingImport=null; save(); bk('הגיבוי נטען.'); render(); } return;
     case 'imp-cancel': ui.pendingImport=null; bk(''); render(); return;
   }
+}
+function copyFull(txt){
+  function shown(){ ui.fullText=txt; ui.fullMsg='אפשר לסמן ולהעתיק את הסיכום מהתיבה.'; render(); var el=$('#full-text'); if(el){ el.focus(); el.select(); } }
+  try{ navigator.clipboard.writeText(txt).then(function(){ ui.fullText=''; ui.fullMsg='הסיכום המלא הועתק – אפשר להדביק אותו בהודעה.'; render(); },shown); }
+  catch(e){ shown(); }
 }
 function copyShare(txt){
   try{ navigator.clipboard.writeText(txt).then(function(){ ui.shareMsg='הסיכום הועתק – אפשר להדביק בוואטסאפ.'; render(); },function(){ ui.shareMsg='אפשר לסמן ולהעתיק את הסיכום מהתיבה.'; render(); }); }
