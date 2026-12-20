@@ -561,13 +561,13 @@ var EX2={
   bench:p2(EX_BY_ID.bench,{sets:3,reps:'5–6',rest:180,restTxt:'2.5–3 דק׳',start:'52.5–55 ק״ג כולל המוט',tip:'שכמות משוכות לאחור וצמודות לספסל. כשנסגר 3 × 6 – עולים 2.5 ק״ג.',warm:'סיבובי מפרקים לידיים ולכתפיים (30 שנ׳) · מוט ריק × 10, מנוחה 45 שנ׳ · 40 ק״ג × 4 חדות, מנוחה 90–120 שנ׳ – ואז סט העבודה הראשון.'}),
   lat:p2(EX_BY_ID.lat,{sets:3,reps:'6–8',rest:120,restTxt:'2 דק׳',start:'57.5 lb',tip:'משיכה לחזה העליון תוך הורדת שכמות, בלי להישען אחורה בתנופה.'}),
   incline_bb:p2(INCLINE.bb,{sets:3,reps:'8–10',rest:90,restTxt:'90 שנ׳',start:'40–42.5 ק״ג במוט',tip:'שיפוע 30°. במשקולות יד הזווית נוחה יותר לכתף.',slot:'a3'}),
-  incline_db:p2(INCLINE.db,{sets:3,reps:'8–10',rest:90,restTxt:'90 שנ׳',start:'16–18 ק״ג למשקולת',tip:'שיפוע 30°. זווית בטוחה ונוחה יותר לכתף.',slot:'a3'}),
+  incline_db:p2(INCLINE.db,{sets:3,reps:'8–10',rest:90,restTxt:'90 שנ׳',start:'16 ק״ג למשקולת',tip:'שיפוע 30°. זווית בטוחה ונוחה יותר לכתף. עלייה לתנוחה: לשבת עם המשקולות על הירכיים, להישען לאחור ולהרים אותן עם הברכיים. בסוף – להוריד לחזה ולהתיישב, לא להפיל לצדדים.',slot:'a3'}),
   pecdeck:p2(EX_BY_ID.pecdeck,{from:null,sets:3,reps:'12–15',rest:90,restTxt:'90 שנ׳',start:'50 lb',tip:'להישאר על 50 עד 3 × 15 נקיים, ורק אז לעלות.',slot:'a3'}),
   row:p2(EX_BY_ID.row,{sets:3,reps:'8–10',rest:90,restTxt:'90 שנ׳',start:'52.5–55 lb',tip:'גב זקוף, כיווץ שכמות חצי שנייה בסוף המשיכה ושחרור מבוקר.'}),
   lateral:p2(EX_BY_ID.lateral,{sets:3,reps:'12–15',rest:75,restTxt:'75 שנ׳',start:'10 ק״ג לכל יד',tip:'מרפק כפוף מעט, עד גובה הכתף בלבד, בלי נדנוד הגוף. רק בלי כאב בכתף.'}),
   facepull:p2(EX_BY_ID.facepull,{from:null,sets:3,reps:'12–15',rest:75,restTxt:'75 שנ׳',start:'22.5 lb',tip:'משיכה לכיוון המצח תוך פתיחת החבל וסיבוב חיצוני של הכתפיים.'}),
   preacher:p2(EX_BY_ID.preacher,{sets:3,reps:'8–10',rest:20,restTxt:'15–20 שנ׳ מעבר לפשיטת המרפקים',start:'20–22.5 ק״ג',tip:'סופר־סט עם פשיטת המרפקים. ירידה נשלטת של 2 שניות, בלי לנעול את המרפק בתחתית.'}),
-  pushdown:p2(EX_BY_ID.pushdown,{sets:3,reps:'10–12',rest:90,restTxt:'90 שנ׳ בסוף הסבב',start:'22.5 lb',tip:'מיד אחרי הפריצ׳ר. מרפקים צמודים לגוף, פתיחה מלאה של קצוות החבל למטה.'}),
+  pushdown:p2(EX_BY_ID.pushdown,{sets:3,reps:'10–12',rest:90,restTxt:'90 שנ׳ בסוף הסבב',start:'22.5 lb',tip:'מיד אחרי כפיפת המרפקים. מרפקים צמודים לגוף, פתיחה מלאה של קצוות החבל למטה.'}),
   legpress:p2(EX_BY_ID.legpress,{sets:3,reps:'6–8',rest:150,restTxt:'2.5 דק׳',start:'85 ק״ג פלטות',tip:'גב תחתון וישבן צמודים למשענת. כשנסגר 3 × 8 – עולים 5–10 ק״ג.',warm:'40 ק״ג פלטות × 8, מנוחה 45 שנ׳ · 65 ק״ג × 4, מנוחה 90–120 שנ׳ – ואז סט העבודה הראשון.'}),
   calf:p2(EX_BY_ID.calf,{sets:3,reps:'12–15',rest:75,restTxt:'60–75 שנ׳',start:'75 ק״ג פלטות',tip:'רק אחרי שסיימת את כל הלג פרס. שנייה מתיחה למטה ושנייה כיווץ חזק למעלה, בלי הקפצות.'}),
   rdl:p2(EX_BY_ID.rdl,{sets:3,reps:'8–10',rest:120,restTxt:'2 דק׳',start:'18–20 ק״ג לכל יד',tip:'אגן לאחור בגב ישר, ברכיים כפופות קלות וקבועות, עלייה מכיווץ הישבן.'}),
@@ -581,6 +581,19 @@ EX_BY_ID.cablecrunch=EX2.cablecrunch; EX_BY_ID.plankw=EX2.plankw;
 var WORKOUTS2={
   A:{title:'אימון A – פלג גוף עליון (כוח והיפרטרופיה) · כ־55 דק׳',ex:['bench','lat','*a3','row','lateral','facepull','preacher','pushdown']},
   B:{title:'אימון B – פלג גוף תחתון וליבה · כ־48 דק׳',ex:['legpress','calf','rdl','legext','legcurl','*core']}
+};
+/* ---------- from 2026-12-20: more dumbbells on day A (his choice after the four-week review) ----------
+   The seated cable row becomes the chest-supported dumbbell row, and the preacher machine the standing dumbbell
+   curl (still a superset with the pushdown). On the days the incline press is the third exercise it defaults to
+   dumbbells (the barbell stays one tap away). Day B is unchanged. A day from PLAN3 that already logged the cable
+   row or the preacher keeps showing it. Opening weights are estimates from his cable row (60 lb) and preacher (25 kg). */
+var PLAN3='2026-12-20';
+EX2.dbrow={id:'dbrow',he:'חתירה במשקולות יד עם חזה על ספסל משופע',en:'Chest-Supported Dumbbell Row',sets:3,reps:'8–10',kind:'dumbbell',ytq:'chest supported dumbbell row incline bench',rest:90,restTxt:'90 שנ׳',start:'16 ק״ג לכל יד',tip:'ספסל בשיפוע 30–45°, החזה צמוד לכרית ושתי הידיים מושכות יחד. מרפקים לכיוון המותניים, כיווץ שכמות חצי שנייה למעלה וירידה מבוקרת. הגב התחתון נח – רק הגב העליון עובד.'};
+EX2.dbcurl={id:'dbcurl',he:'כפיפת מרפקים בעמידה במשקולות יד',en:'Standing Dumbbell Curl',sets:3,reps:'8–10',kind:'dumbbell',ytq:'standing dumbbell curl',rest:20,restTxt:'15–20 שנ׳ מעבר לפשיטת המרפקים',start:'12 ק״ג לכל יד',tip:'סופר־סט עם פשיטת המרפקים. שתי הידיים יחד, מרפקים צמודים לגוף וכף היד מסתובבת כלפי מעלה בדרך למעלה. ירידה נשלטת של 2 שניות, בלי לנדנד את הגוף.'};
+EX_BY_ID.dbrow=EX2.dbrow; EX_BY_ID.dbcurl=EX2.dbcurl;
+var WORKOUTS3={
+  A:{title:'אימון A – פלג גוף עליון, יותר משקולות יד · כ־55 דק׳',ex:['bench','lat','*a3','*row','lateral','facepull','*curl','pushdown']},
+  B:WORKOUTS2.B
 };
 /* The definition of an exercise on a date: the program's targets from PLAN2, the older plan before it. */
 function exDef(id,date){ return (date&&date>=PLAN2&&EX2[id])||EX_BY_ID[id]; }
@@ -731,9 +744,11 @@ function winHtml(d){
 function mtTxt(x){ return x.k>0?'<bdi dir="ltr">'+num(x.k)+'</bdi> קק״ל · <bdi dir="ltr">'+num(x.p)+'</bdi> ג׳ חלבון<br><bdi dir="ltr">'+cnum(x.c)+'</bdi> ג׳ פחמ׳ נטו':''; }
 function setLogged(s){ return !!s && s.r!=='' && s.r!=null; }
 function exDone(d,id){ var r=d.workout.ex[id]; return !!r&&Array.isArray(r.sets)&&r.sets.some(setLogged); }
-function inclineVar(d){
+/* Barbell or dumbbells for the incline press: the day's choice, then what was logged, then the default
+   (dumbbells from PLAN3, before it the last choice made). */
+function inclineVar(d,date){
   var v=d.workout.incline;
-  if(v!=='bb'&&v!=='db') v=exDone(d,'incline_db')&&!exDone(d,'incline_bb')?'db':exDone(d,'incline_bb')?'bb':meta.ex.incline&&meta.ex.incline.variant;
+  if(v!=='bb'&&v!=='db') v=exDone(d,'incline_db')&&!exDone(d,'incline_bb')?'db':exDone(d,'incline_bb')?'bb':date&&date>=PLAN3?'db':meta.ex.incline&&meta.ex.incline.variant;
   return v==='db'?'db':'bb';
 }
 /* Until 2026-11-24 the incline press was a standard part of day A, right after the bench press.
@@ -753,9 +768,11 @@ function aSlot(d,date){
 function coreSlot(d){ return exDone(d,'cablecrunch')?'crunch':exDone(d,'plankw')?'plankw':'plank'; }
 /* An exercise added to the plan later (from) is not expected on earlier days unless it was logged there. */
 function exList(d,date){
-  if(date&&date>=PLAN2&&WORKOUTS2[d.type]) return WORKOUTS2[d.type].ex.map(function(id){
-    if(id==='*a3') return aSlot(d,date)==='pecdeck'?EX2.pecdeck:EX2[inclineVar(d)==='db'?'incline_db':'incline_bb'];
+  if(date&&date>=PLAN2&&WORKOUTS2[d.type]) return ((date>=PLAN3&&WORKOUTS3[d.type])||WORKOUTS2[d.type]).ex.map(function(id){
+    if(id==='*a3') return aSlot(d,date)==='pecdeck'?EX2.pecdeck:EX2[inclineVar(d,date)==='db'?'incline_db':'incline_bb'];
     if(id==='*core'){ var cs=coreSlot(d); return cs==='crunch'?EX2.cablecrunch:cs==='plankw'?EX2.plankw:EX2.plank; }
+    if(id==='*row') return exDone(d,'row')&&!exDone(d,'dbrow')?EX2.row:EX2.dbrow;
+    if(id==='*curl') return exDone(d,'preacher')&&!exDone(d,'dbcurl')?EX2.preacher:EX2.dbcurl;
     return EX2[id];
   });
   var w=WORKOUTS[d.type]; if(!w) return [];
@@ -1024,7 +1041,7 @@ function exHtml(ex,d,date){
     ctl+='<div class="seg" role="group" aria-label="התרגיל השלישי"><button data-act="slot" data-k="a3" data-v="incline" aria-pressed="'+(a3==='incline')+'">שיפוע</button><button data-act="slot" data-k="a3" data-v="pecdeck" aria-pressed="'+(a3==='pecdeck')+'">פרפר</button></div>';
   }
   if(ex.incline){
-    var v=inclineVar(d);
+    var v=inclineVar(d,date);
     ctl+='<div class="seg" role="group" aria-label="סוג הציוד"><button data-act="incline-var" data-v="bb" aria-pressed="'+(v==='bb')+'">מוט</button><button data-act="incline-var" data-v="db" aria-pressed="'+(v==='db')+'">משקולות יד</button></div>';
   }
   if(w){
@@ -1062,7 +1079,7 @@ function workoutHtml(d,date){
   var h='<h2 class="sec-h" id="sec-workout">מעקב אימון</h2>';
   if(!d.type) return h+'<section class="card"><span class="hint">בחירת סוג היום פותחת את רשימת התרגילים.</span>'+typeChips(d)+'</section>';
   if(d.type==='rest') return h+'<section class="card"><span class="hint">יום מנוחה – אין אימון היום.</span></section>';
-  var w=(date>=PLAN2&&WORKOUTS2[d.type])||WORKOUTS[d.type];
+  var w=(date>=PLAN3&&WORKOUTS3[d.type])||(date>=PLAN2&&WORKOUTS2[d.type])||WORKOUTS[d.type];
   h+='<div class="timer" id="timer" role="group" aria-label="טיימר מנוחה"><span class="timer-n" id="timer-n" dir="ltr">0:00</span>'
     +'<button data-act="timer" data-v="60">60 שנ׳</button><button data-act="timer" data-v="90">90 שנ׳</button><button data-act="timer" data-v="120">120 שנ׳</button>'
     +'<button data-act="timer-stop" aria-label="עצירת הטיימר"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>'
@@ -1290,7 +1307,7 @@ function repWord(ex){ return isTimeEx(ex)?'שניות':'חזרות'; }
 function exProgress(ws){
   var we=addDays(ws,6), out={rows:[],up:0,cmp:0,ready:[],stalled:[],fresh:0}, order=[];
   if(ws>=PLAN2){
-    ['bench','lat','incline_bb','incline_db','pecdeck','row','lateral','facepull','preacher','pushdown','legpress','calf','rdl','legext','legcurl','plank','cablecrunch','plankw'].forEach(function(id){ order.push(EX2[id]); });
+    ['bench','lat','incline_bb','incline_db','pecdeck','row','dbrow','lateral','facepull','preacher','dbcurl','pushdown','legpress','calf','rdl','legext','legcurl','plank','cablecrunch','plankw'].forEach(function(id){ order.push(EX2[id]); });
     WORKOUTS.F.ex.forEach(function(e){ order.push(e); });
   }
   else ['A','B','F'].forEach(function(k){ WORKOUTS[k].ex.forEach(function(e){ order.push(e); if(e.id==='pecdeck'){ order.push(INCLINE.bb); order.push(INCLINE.db); } }); });
