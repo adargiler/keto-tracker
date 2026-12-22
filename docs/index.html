@@ -595,6 +595,23 @@ var WORKOUTS3={
   A:{title:'אימון A – פלג גוף עליון, יותר משקולות יד · כ־55 דק׳',ex:['bench','lat','*a3','*row','lateral','facepull','*curl','pushdown']},
   B:WORKOUTS2.B
 };
+/* ---------- from 2026-12-22: day B with a single-leg exercise, a barbell hinge and an arm superset (his choice) ----------
+   Romanian deadlift moves from dumbbells (2 × 20 kg) to the barbell; the dumbbells stay one tap away (d.workout.hinge).
+   Everything is 3 sets, also the leg extension. The plank comes after the arm superset. Day A is unchanged. */
+var PLAN4='2026-12-22';
+EX2.splitsquat={id:'splitsquat',he:'סקוואט מפוצל במשקולות יד',en:'Dumbbell Split Squat',sets:3,reps:'8–10 לכל רגל',kind:'dumbbell',ytq:'dumbbell split squat',rest:90,restTxt:'90 שנ׳ אחרי שתי הרגליים',start:'10 ק״ג לכל יד',tip:'רגל אחת קדימה והשנייה מאחור, שתיהן על הרצפה. יורדים ישר למטה עד שהברך האחורית כמעט נוגעת ברצפה, גו זקוף ועקב קדמי צמוד לרצפה. מתחילים ברגל החלשה ועושים אותו מספר חזרות בשתיהן.'};
+EX2.rdl_bb={id:'rdl_bb',he:'דדליפט רומני במוט',en:'Barbell Romanian Deadlift',sets:3,reps:'8–10',kind:'barbell',ytq:'barbell romanian deadlift',rest:120,restTxt:'2 דק׳',start:'40 ק״ג כולל המוט',warm:'מוט ריק × 8, מנוחה 45 שנ׳.',tip:'מתחילים ממתקן בגובה הירך, לא מהרצפה. אגן לאחור, גב ישר, ברכיים כפופות קלות וקבועות, והמוט נוגע ברגליים כל הדרך. עוצרים מעט מתחת לברך. כשנסגר 3 × 10 בגב ישר – עולים 2.5 ק״ג. אם הגב התחתון משתלט – לחזור למשקולות יד.'};
+EX2.hammer={id:'hammer',he:'כפיפת פטישים במשקולות יד',en:'Dumbbell Hammer Curl',sets:3,reps:'10–12',kind:'dumbbell',ytq:'dumbbell hammer curl',rest:20,restTxt:'15–20 שנ׳ מעבר לפשיטת המרפקים',start:'12 ק״ג לכל יד',tip:'סופר־סט עם פשיטת המרפקים בשכיבה. כפות הידיים זו מול זו כל הדרך, מרפקים צמודים לגוף, ירידה נשלטת של 2 שניות.'};
+EX2.lyingtri={id:'lyingtri',he:'פשיטת מרפקים בשכיבה במשקולות יד',en:'Lying Dumbbell Triceps Extension',sets:3,reps:'10–12',kind:'dumbbell',ytq:'lying dumbbell triceps extension',rest:75,restTxt:'60–75 שנ׳ בסוף הסבב',start:'8 ק״ג לכל יד',tip:'מיד אחרי כפיפת הפטישים, על ספסל ישר. הזרועות מאונכות לרצפה והמרפקים לא זזים; מורידים את המשקולות לצדי הראש ומיישרים.'};
+['splitsquat','rdl_bb','hammer','lyingtri'].forEach(function(id){ EX_BY_ID[id]=EX2[id]; });
+var WORKOUTS4={
+  A:WORKOUTS3.A,
+  B:{title:'אימון B – פלג גוף תחתון, ידיים וליבה · כ־65 דק׳',ex:['legpress','calf','splitsquat','*rdl','legext','legcurl','hammer','lyingtri','*core']}
+};
+/* The workout of a day type on a date. */
+function planOf(type,date){
+  return (date>=PLAN4&&WORKOUTS4[type])||(date>=PLAN3&&WORKOUTS3[type])||(date>=PLAN2&&WORKOUTS2[type])||WORKOUTS[type];
+}
 /* The definition of an exercise on a date: the program's targets from PLAN2, the older plan before it. */
 function exDef(id,date){ return (date&&date>=PLAN2&&EX2[id])||EX_BY_ID[id]; }
 function isTimeEx(ex){ return ex.kind==='time'||ex.kind==='timew'; }
@@ -765,12 +782,18 @@ function aSlot(d,date){
   for(var k=weekStart(date);k<date;k=addDays(k,1)){ if(days[k]&&days[k].type==='A') return 'pecdeck'; }
   return 'incline';
 }
+/* Barbell or dumbbells for the Romanian deadlift from PLAN4: the day's choice, then what was logged, then the barbell. */
+function hingeVar(d){
+  var v=d.workout.hinge; if(v==='bb'||v==='db') return v;
+  return exDone(d,'rdl')&&!exDone(d,'rdl_bb')?'db':'bb';
+}
 function coreSlot(d){ return exDone(d,'cablecrunch')?'crunch':exDone(d,'plankw')?'plankw':'plank'; }
 /* An exercise added to the plan later (from) is not expected on earlier days unless it was logged there. */
 function exList(d,date){
-  if(date&&date>=PLAN2&&WORKOUTS2[d.type]) return ((date>=PLAN3&&WORKOUTS3[d.type])||WORKOUTS2[d.type]).ex.map(function(id){
+  if(date&&date>=PLAN2&&WORKOUTS2[d.type]) return planOf(d.type,date).ex.map(function(id){
     if(id==='*a3') return aSlot(d,date)==='pecdeck'?EX2.pecdeck:EX2[inclineVar(d,date)==='db'?'incline_db':'incline_bb'];
     if(id==='*core'){ var cs=coreSlot(d); return cs==='crunch'?EX2.cablecrunch:cs==='plankw'?EX2.plankw:EX2.plank; }
+    if(id==='*rdl') return hingeVar(d)==='db'?EX2.rdl:EX2.rdl_bb;
     if(id==='*row') return exDone(d,'row')&&!exDone(d,'dbrow')?EX2.row:EX2.dbrow;
     if(id==='*curl') return exDone(d,'preacher')&&!exDone(d,'dbcurl')?EX2.preacher:EX2.dbcurl;
     return EX2[id];
@@ -1044,6 +1067,10 @@ function exHtml(ex,d,date){
     var v=inclineVar(d,date);
     ctl+='<div class="seg" role="group" aria-label="סוג הציוד"><button data-act="incline-var" data-v="bb" aria-pressed="'+(v==='bb')+'">מוט</button><button data-act="incline-var" data-v="db" aria-pressed="'+(v==='db')+'">משקולות יד</button></div>';
   }
+  if(date>=PLAN4&&(ex.id==='rdl_bb'||ex.id==='rdl')){
+    var hv=hingeVar(d);
+    ctl+='<div class="seg" role="group" aria-label="סוג הציוד"><button data-act="slot" data-k="hinge" data-v="bb" aria-pressed="'+(hv==='bb')+'">מוט</button><button data-act="slot" data-k="hinge" data-v="db" aria-pressed="'+(hv==='db')+'">משקולות יד</button></div>';
+  }
   if(w){
     ctl+='<div class="seg" role="group" aria-label="יחידת משקל"><button data-act="unit" data-ex="'+ex.id+'" data-v="kg" aria-pressed="'+(unit==='kg')+'">ק״ג</button><button data-act="unit" data-ex="'+ex.id+'" data-v="lb" aria-pressed="'+(unit==='lb')+'"><bdi dir="ltr">lbs</bdi></button></div>';
   }
@@ -1079,7 +1106,7 @@ function workoutHtml(d,date){
   var h='<h2 class="sec-h" id="sec-workout">מעקב אימון</h2>';
   if(!d.type) return h+'<section class="card"><span class="hint">בחירת סוג היום פותחת את רשימת התרגילים.</span>'+typeChips(d)+'</section>';
   if(d.type==='rest') return h+'<section class="card"><span class="hint">יום מנוחה – אין אימון היום.</span></section>';
-  var w=(date>=PLAN3&&WORKOUTS3[d.type])||(date>=PLAN2&&WORKOUTS2[d.type])||WORKOUTS[d.type];
+  var w=planOf(d.type,date);
   h+='<div class="timer" id="timer" role="group" aria-label="טיימר מנוחה"><span class="timer-n" id="timer-n" dir="ltr">0:00</span>'
     +'<button data-act="timer" data-v="60">60 שנ׳</button><button data-act="timer" data-v="90">90 שנ׳</button><button data-act="timer" data-v="120">120 שנ׳</button>'
     +'<button data-act="timer-stop" aria-label="עצירת הטיימר"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>'
@@ -1307,7 +1334,7 @@ function repWord(ex){ return isTimeEx(ex)?'שניות':'חזרות'; }
 function exProgress(ws){
   var we=addDays(ws,6), out={rows:[],up:0,cmp:0,ready:[],stalled:[],fresh:0}, order=[];
   if(ws>=PLAN2){
-    ['bench','lat','incline_bb','incline_db','pecdeck','row','dbrow','lateral','facepull','preacher','dbcurl','pushdown','legpress','calf','rdl','legext','legcurl','plank','cablecrunch','plankw'].forEach(function(id){ order.push(EX2[id]); });
+    ['bench','lat','incline_bb','incline_db','pecdeck','row','dbrow','lateral','facepull','preacher','dbcurl','pushdown','legpress','calf','splitsquat','rdl','rdl_bb','legext','legcurl','hammer','lyingtri','plank','cablecrunch','plankw'].forEach(function(id){ order.push(EX2[id]); });
     WORKOUTS.F.ex.forEach(function(e){ order.push(e); });
   }
   else ['A','B','F'].forEach(function(k){ WORKOUTS[k].ex.forEach(function(e){ order.push(e); if(e.id==='pecdeck'){ order.push(INCLINE.bb); order.push(INCLINE.db); } }); });
@@ -1727,6 +1754,7 @@ function onAct(el){
     case 'slot':
       var sk=el.dataset.k;
       if(sk==='a3'&&(v==='incline'||v==='pecdeck')) mutate(date,function(d){ d.workout.a3=v; });
+      else if(sk==='hinge'&&(v==='bb'||v==='db')) mutate(date,function(d){ d.workout.hinge=v; });
       else if(sk==='core'&&(v==='crunch'||v==='plank')) mutate(date,function(d){ d.workout.core=v; });
       else return;
       break;
